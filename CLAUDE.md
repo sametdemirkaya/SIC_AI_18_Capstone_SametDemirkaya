@@ -4,7 +4,7 @@ Bu projede çalışan yapay zekâ asistanının kuralları. Kurallar açık yaz�
 
 **Denge:** Bu kurallar hızdan çok dikkati önceler. Tek satırlık önemsiz işlerde sağduyunu kullan.
 
-> Durum: **ONAYLANDI v1.0** · `⏳` = henüz oluşturulmamış belge (yer tutucu)
+> Durum: **ONAYLANDI v1.1** (v1.1: belge tablosundaki yer tutucular kaldırıldı)
 
 ## Proje
 
@@ -13,10 +13,10 @@ Bu projede çalışan yapay zekâ asistanının kuralları. Kurallar açık yaz�
 | Belge | Rolü | Durum |
 |---|---|---|
 | `INTENT.md` | Ne ve neden: hedef, başarı kriteri, kapsam dışı | ✅ v1.0 |
-| `DESIGN.md` | Arayüz ve deneyim: akışlar, token'lar, bileşenler | ✅ v1.0 |
-| `TRD.md` | Teknik gereksinimler: mimari, API, özellikler, klasör yapısı | ⏳ yer tutucu |
-| `ROADMAP.md` | Sıralı görevler ve kilometre taşları | ⏳ yer tutucu |
-| `MEMORY.md` | Tarihli karar ve öğrenim günlüğü | ⏳ yer tutucu |
+| `DESIGN.md` | Arayüz ve deneyim: akışlar, token'lar, bileşenler | ✅ v1.2 |
+| `TRD.md` | Teknik gereksinimler: mimari, API, özellikler, klasör yapısı | ✅ v1.0 |
+| `ROADMAP.md` | Sıralı görevler ve kilometre taşları | ✅ v1.0 |
+| `MEMORY.md` | Tarihli karar ve öğrenim günlüğü | ✅ v1.0 (her görevde güncellenir) |
 
 ## Stack
 
@@ -37,12 +37,12 @@ Bu projede çalışan yapay zekâ asistanının kuralları. Kurallar açık yaz�
 
 - Her Python komutu `dijital` ortamında çalışır. `base` ortamına veya sisteme paket kurulmaz.
 - Her görevin sonunda uygulama (`uvicorn`) hatasız ayağa kalkar ve testler geçer. Doğrulanmamış iş "bitti" sayılmaz.
-- Görevler `ROADMAP.md` ⏳ sırasıyla yapılır. Teknik ayrıntı (klasör yapısı, API sözleşmesi, özellik formülleri) `TRD.md` ⏳ dosyasından alınır.
-- Her yeni karar veya öğrenim aynı görev içinde `MEMORY.md` ⏳ dosyasına tarihli tek satır olarak eklenir.
+- Görevler `ROADMAP.md` sırasıyla yapılır. Teknik ayrıntı (klasör yapısı, API sözleşmesi, özellik formülleri) `TRD.md` dosyasından alınır.
+- Her yeni karar veya öğrenim aynı görev içinde `MEMORY.md` dosyasına tarihli tek satır olarak eklenir.
 - **Çelişki sırası:**
   - Kapsam ve başarıda **INTENT.md** kazanır.
   - Arayüz ve deneyimde **DESIGN.md** kazanır.
-  - Teknik ayrıntıda **TRD.md** ⏳ kazanır.
+  - Teknik ayrıntıda **TRD.md** kazanır.
   - CLAUDE.md bunların hiçbirini geçersiz kılamaz.
 - **Sızıntı yok:**
   - Eğitim/test ayrımı **kullanıcı bazlı** yapılır ve her `fit` işleminden önce gelir.

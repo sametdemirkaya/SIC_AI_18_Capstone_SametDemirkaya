@@ -25,7 +25,8 @@
 | 2026-12-14 | Git for Windows 2.56.1 winget ile kuruldu (kurulum dosyasının hash'i doğrulandı; Git Credential Manager 3.1.0 etkin). Global git kimliği: `Samet Demirkaya` ve GitHub noreply e-postası; varsayılan dal `main` | — |
 | 2026-12-14 | Kullanıcı private depo açtı: `github.com/sametdemirkaya/SIC_AI_18_Capstone_SametDemirkaya`. Yerelde `git init`, `.gitignore` ve `origin` kuruldu; ilk commit kullanıcı onayıyla push edildi | `c6e2080` |
 | 2026-12-14 | `MEMORY.md` v1.0 yazıldı (memory slaytı esas alındı; 1 tur soru-cevap) | `a11524c` |
-| 2026-12-14 | `TRD.md` v1.0 yazıldı (6 ana başlık; 2 tur soru-cevap). `DESIGN.md` v1.1'e güncellendi: 6 özellik kartı | bu belgenin commit'i |
+| 2026-12-14 | `TRD.md` v1.0 yazıldı (6 ana başlık; 2 tur soru-cevap). `DESIGN.md` v1.1'e güncellendi: 6 özellik kartı | `a49fd99` |
+| 2026-12-14 | `ROADMAP.md` v1.0 yazıldı (Faz 0 ve Faz 1–8; 2 tur soru-cevap). `DESIGN.md` v1.2: linter yerine elle kontrol. `CLAUDE.md` v1.1: ⏳ işaretleri kaldırıldı. **Belgeleme aşaması bitti** | bu belgenin commit'i |
 
 ### Bulgular ve öğrenimler
 
@@ -93,15 +94,21 @@
 | K-41 | 2026-12-14 | **Mimari:** çevrimdışı pipeline → `artifacts/` (repoya commit, < 10 MB) → durumsuz FastAPI. Sandbox durumu tarayıcıda tutulur. Güvenli süre ve renk bandı tarayıcıda What-If eğrisinden hesaplanır. Özellik kodu `app/scoring.py` içinde ortak | Render yeniden başlasa da durum kaybolmasın; eşik değişimi ≤ 1 sn; eğitim ve sunucu aynı formülü kullansın | TRD 1, 4 |
 | K-42 | 2026-12-14 | Sunucu bağımlılıkları yalnızca fastapi, uvicorn, numpy, scikit-learn ve joblib (pandas yok); `scikit-learn==1.9.1` ve `numpy==2.5.4` sabit | 512 MB RAM'e sığsın; model dosyası yüklenebilsin | TRD 5 |
 | K-43 | 2026-12-14 | **TRD teknik varsayılanları:** 60 dk'yı aşan etkileşim kırpılır; GMM `full`, K = 2–8, `n_init=5`; yüksek risk bileşeni = en yüksek z-ortalama indeksi; özellikler %1–%99'a kırpılır (kırpılınca `ood`); profil aralıkları < 30 / 45–65 / ≥ 75; replay günü veri ≥ 48 sa ise ikinci gün | Sade, açıklanabilir ve test edilebilir başlangıç; EDA ve eğitimde gerekirse yeni kararla değişir | TRD 2–3 |
+| K-44 | 2026-12-14 | **Kesme sırası** (süre yetmezse): 1) animasyon ve nabız efekti, 2) Model sekmesinde BIC grafiği yerine tablo, 3) Canlı Akış'ta yalnızca 720×. INTENT kriterleri asla kesilmez | Demo akışını bozmadan zaman kazanmak | ROADMAP |
+| K-45 | 2026-12-14 | Faz 4 sonunda **model sonuçları kullanıcı onayına** sunulur (K, profiller, gerekçe); onay gelmeden Faz 5'e geçilmez | Jüriye anlatılacak model hikâyesi erken netleşsin | ROADMAP Faz 4 |
+| K-46 | 2026-12-14 | Render hesabını **kullanıcı Faz 1'de açar** ve depoyu bağlar; asistan adım adım tarif eder | Hesap açma kullanıcıya ait | ROADMAP Faz 1 |
+| K-47 | 2026-12-14 | **DESIGN linter'ı çalıştırılmaz**; kontrast elle kontrol edilir (≥ 4.5:1). DESIGN v1.2 | Node yok; 2 günlük süre; kontrastlar zaten hesaplandı | DESIGN Başarı 4, ROADMAP Faz 7 |
+| K-48 | 2026-12-14 | Faz 8'de kısa Türkçe **README.md** yazılır | Jüri deposuna giriş noktası | ROADMAP Faz 8 |
+| K-49 | 2026-12-14 | Plan: Gün 1'de Faz 1–4, Gün 2'de Faz 5–8 (~22 sa). İskelet dağıtım Gün 1'in ilk işi. Faz, tahminin 1,5 katını aşarsa kesme listesine bakılır | Render ve Docker riskini en başta yakalamak | ROADMAP |
 
 ## Devamlılık — Kaldığımız yer
 
 **Şu an:**
-- Aşama: **belgeleme**. 6 belgenin 5'i hazır (INTENT, DESIGN, CLAUDE, MEMORY, TRD).
+- Aşama: **belgeleme bitti** (6/6 belge). Sıradaki: **Faz 1**.
 - **Henüz hiç kod yazılmadı.**
 
 **Sıradaki:**
-- `ROADMAP.md` ⏳ (tam 8 durak, K-30).
+- `ROADMAP.md` → **Faz 1 — Kurulum + iskelet dağıtım**. Kodlamaya kullanıcı açıkça izin verince başlanır.
 - Kullanıcı her belgeyi ayrı bir turda ve bir slayt görseliyle ister. Kodlamaya ancak açıkça izin verince geçilir.
 
 **Çalışma şekli (kullanıcı tercihi):**
@@ -115,9 +122,9 @@
 - [ ] 87 uygulamanın kategori eşlemesi (`config.APP_CATEGORY`) EDA'da çıkarılacak.
 - [ ] Kodlama başlayınca `pytest`, `dijital` ortamına kurulacak.
 - [ ] Chart.js dosyası kullanıcı onayıyla indirilecek (K-38).
-- [ ] `CLAUDE.md` belge tablosunda TRD satırı da hâlâ ⏳. ✅ olarak güncellenecek.
-- [ ] DESIGN linter'ı (`npx -p @google/design.md designmd lint DESIGN.md`) çalıştırılmadı. npm'den indirme için onay gerekiyor; Node kurulu mu bilinmiyor.
-- [ ] `CLAUDE.md` belge tablosunda MEMORY satırı hâlâ ⏳. ✅ olarak güncellenecek.
+- [x] `CLAUDE.md` belge tablosundaki ⏳ işaretleri kaldırıldı (CLAUDE v1.1).
+- [x] DESIGN linter'ı: çalıştırılmayacak, elle kontrol yapılacak (K-47).
+- [ ] Render hesabı Faz 1'de kullanıcı tarafından açılacak (K-46).
 - [x] `MEMORY.md` commit'i push edildi (`a11524c`).
 - [ ] Jüri deposu henüz açılmadı.
 - [ ] Kullanıcıya GitHub'da "Keep my email addresses private" ayarını açması önerildi; kullanıcıda bekliyor.
@@ -134,22 +141,22 @@
 | Belge | Durum | Sürüm | Tarih | Kanıt |
 |---|---|---|---|---|
 | INTENT.md | ✅ | v1.0 | 2026-12-14 | `c6e2080` |
-| DESIGN.md | ✅ | v1.1 | 2026-12-14 | `c6e2080` → TRD commit'i |
-| CLAUDE.md | ✅ | v1.0 | 2026-12-14 | `c6e2080` |
+| DESIGN.md | ✅ | v1.2 | 2026-12-14 | `c6e2080` → `a49fd99` → ROADMAP commit'i |
+| CLAUDE.md | ✅ | v1.1 | 2026-12-14 | `c6e2080` → ROADMAP commit'i |
 | MEMORY.md | ✅ | v1.0 | 2026-12-14 | `a11524c` |
-| TRD.md | ✅ | v1.0 | 2026-12-14 | TRD commit'i |
-| ROADMAP.md | ⏳ | — | — | — |
+| TRD.md | ✅ | v1.0 | 2026-12-14 | `a49fd99` |
+| ROADMAP.md | ✅ | v1.0 | 2026-12-14 | ROADMAP commit'i |
 
 **Yolculuğun durakları**
 
 | Durak | Ne | Durum | Tarih | Kanıt |
 |---|---|---|---|---|
-| 0 | Hazırlık: ortam, Git ve belgeler | 🔄 devam ediyor (5/6 belge) | 2026-12-07 → | `c6e2080` |
-| 1 | `ROADMAP.md` ⏳ yazılınca doldurulacak | ⏳ | — | — |
-| 2 | ″ | ⏳ | — | — |
-| 3 | ″ | ⏳ | — | — |
-| 4 | ″ | ⏳ | — | — |
-| 5 | ″ | ⏳ | — | — |
-| 6 | ″ | ⏳ | — | — |
-| 7 | ″ | ⏳ | — | — |
-| 8 | ″ (teslim) | ⏳ | — | — |
+| 0 | Hazırlık: ortam, Git ve belgeler | ✅ (6/6 belge) | 2026-12-07 → 2026-12-14 | ROADMAP commit'i |
+| 1 | Kurulum + iskelet dağıtım (Render'da `/api/health`) | ⏳ | — | — |
+| 2 | Veri yükleme + EDA (saat farkı, kategori eşlemesi) | ⏳ | — | — |
+| 3 | Pencereler + 6 özellik (sızıntısız bölme) | ⏳ | — | — |
+| 4 | GMM + doğrulama (BIC, Jaccard ≥ 0,80, kullanıcı onayı) | ⏳ | — | — |
+| 5 | What-If + API (canlıda < 500 ms) | ⏳ | — | — |
+| 6 | Arayüz: Canlı Akış + Sandbox | ⏳ | — | — |
+| 7 | Model sekmesi + cila | ⏳ | — | — |
+| 8 | Final dağıtım + teslim (README, jüri deposu) | ⏳ | — | — |

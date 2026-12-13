@@ -136,7 +136,7 @@ components:
 # DESIGN — Dijital Risk Paneli
 
 > Ürünün tasarım sözleşmesi. Önce neden, sonra ne. Her karar gerekçesiyle buraya işlenir. CLAUDE.md ile çelişirse **DESIGN.md kazanır**.
-> Kaynak: INTENT.md v1.0 · Format: Google Labs `design.md` (alpha) · Durum: **ONAYLANDI v1.1** (v1.1: özellik kartları 5 → 6, bkz. MEMORY K-34)
+> Kaynak: INTENT.md v1.0 · Format: Google Labs `design.md` (alpha) · Durum: **ONAYLANDI v1.2** (v1.1: özellik kartları 5 → 6, bkz. MEMORY K-34; v1.2: linter yerine elle kontrast kontrolü, K-47)
 
 ## Problem
 
@@ -206,7 +206,7 @@ Tek sayfalık, **Türkçe** web arayüzü. Üst çubukta sekmeler ve **risk eşi
 1. Hiç görmemiş biri, Canlı Akış'ı **≤ 2 tıklamada** oynatabilmeli.
 2. Sandbox'ta profil seçiminden ilk skor değişimine kadar **≤ 3 tıklama** olmalı.
 3. Risk eşiği kaydırıcısı değiştiğinde güvenli süre ve eşik çizgisi **≤ 1 sn** içinde güncellenmeli.
-4. Linter (`npx -p @google/design.md designmd lint DESIGN.md`) **0 hata** vermeli; kontrast uyarısı da olmamalı.
+4. Kullanılan her metin/arka plan çifti **elle** kontrol edilmeli ve **≥ 4.5:1** kontrast sağlamalı. Google Labs linter'ı çalıştırılmaz: Node kurulu değil ve süre kısıtı var (MEMORY K-47).
 5. Arayüzdeki tüm metinler **%100 Türkçe** olmalı.
 6. Isınma, dağılım dışı, yükleniyor ve hata durumlarının **dördü de** tasarlanmış ve görünür olmalı.
 
