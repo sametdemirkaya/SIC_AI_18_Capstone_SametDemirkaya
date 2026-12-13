@@ -22,3 +22,6 @@ desktop.ini
 
 # Açılmış ham veri (sıkıştırılmış hali lsapp.tsv.gz depoda tutulur)
 LSApp-main/lsapp.tsv
+
+# Yerel önizleme ayarı (yerel yollar içerir)
+.claude/launch.json

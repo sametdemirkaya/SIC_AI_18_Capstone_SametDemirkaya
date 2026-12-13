@@ -1,0 +1,14 @@
+.git/
+LSApp-main/
+pipeline/
+notebooks/
+tests/
+*.pdf
+*.docx
+*.md
+__pycache__/
+.pytest_cache/
+.ipynb_checkpoints/
+.env
+.env.*
+.claude/
