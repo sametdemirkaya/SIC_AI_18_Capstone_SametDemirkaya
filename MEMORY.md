@@ -24,7 +24,8 @@
 | 2026-12-14 | `CLAUDE.md` v1.0 yazıldı (slayttaki 4 bölüm ve Karpathy'nin 4 ilkesi; 3 tur soru-cevap) | `c6e2080` |
 | 2026-12-14 | Git for Windows 2.56.1 winget ile kuruldu (kurulum dosyasının hash'i doğrulandı; Git Credential Manager 3.1.0 etkin). Global git kimliği: `Samet Demirkaya` ve GitHub noreply e-postası; varsayılan dal `main` | — |
 | 2026-12-14 | Kullanıcı private depo açtı: `github.com/sametdemirkaya/SIC_AI_18_Capstone_SametDemirkaya`. Yerelde `git init`, `.gitignore` ve `origin` kuruldu; ilk commit kullanıcı onayıyla push edildi | `c6e2080` |
-| 2026-12-14 | `MEMORY.md` v1.0 yazıldı (memory slaytı esas alındı; 1 tur soru-cevap) | bu belgenin commit'i |
+| 2026-12-14 | `MEMORY.md` v1.0 yazıldı (memory slaytı esas alındı; 1 tur soru-cevap) | `a11524c` |
+| 2026-12-14 | `TRD.md` v1.0 yazıldı (6 ana başlık; 2 tur soru-cevap). `DESIGN.md` v1.1'e güncellendi: 6 özellik kartı | bu belgenin commit'i |
 
 ### Bulgular ve öğrenimler
 
@@ -41,6 +42,8 @@
 | 2026-12-14 | **Eksik özellik:** Öneride tanımlanan 4 özellik uygulamanın türünü içermiyor. Bu haliyle Sandbox'taki 6 uygulama riski aynı şekilde etkilerdi | K-16 |
 | 2026-12-14 | **git ve PATH:** Asistanın kabuğunda `git` PATH'te değil | Tam yol kullanılır: `C:\Program Files\Git\cmd\git.exe` |
 | 2026-12-14 | **Etkileşimsiz kabuk:** Asistanın kabuğu GitHub giriş penceresini açamıyor ("terminal prompts disabled") | İlk push kullanıcının Terminal panelinde yapıldı. Kimlik artık Windows'ta kayıtlı |
+| 2026-12-14 | **Eksik araçlar:** Docker ve Node kurulu değil; `dijital` ortamında pytest yok, httpx var | Docker yerelde test edilmez (K-37); pytest kodlama başlarken kurulur |
+| 2026-12-14 | **Sürüm bağımlılığı:** `model.joblib`, aynı scikit-learn sürümüyle yüklenmek zorunda | Sunucuda `scikit-learn==1.9.1` ve `numpy==2.5.4` sabitlenir (K-42) |
 | 2026-12-14 | **127.0.0.1 sayfası:** Git Credential Manager'ın tarayıcı akışında açılan beyaz `127.0.0.1` sayfası normaldir; yetki yerel olarak teslim edilir | Kullanıcıya açıklandı |
 
 ## Karar defteri — Niye böyle?
@@ -80,15 +83,25 @@
 | K-31 | 2026-12-14 | MEMORY kayıtları **görev bazlı**, tek satır | Dosya kısa ve okunur kalsın; ara kararlar kaybolmasın | MEMORY Kurallar |
 | K-32 | 2026-12-14 | Kararları **asistan otomatik ekler**; kullanıcı push onayında görür | Hız; "yeni kararı hemen ekle" ilkesi | MEMORY Kurallar |
 | K-33 | 2026-12-14 | Belgeleme aşamasında **her belge 10/10 olunca** ayrı bir `docs:` commit'i atılır; push öncesi onay alınır | Geri dönülebilir iz; küçük ve okunur commit'ler | MEMORY, CLAUDE Kurallar |
+| K-34 | 2026-12-14 | **6. özellik: `total_min_24h`** (öneriden ikinci sapma). DESIGN'da 6 özellik kartı (v1.1) | Hiçbir özellik toplam kullanımı doğrudan ölçmüyordu; "güvenli ekran süresi" ile doğrudan ilgili | TRD 2, DESIGN A/C |
+| K-35 | 2026-12-14 | **Saat dilimi:** EDA'da saatlik dağılımdan tek bir sabit fark (`TZ_OFFSET_HOURS`) belirlenir ve bütün veriye uygulanır | Gece oranı doğru saate göre hesaplansın | TRD 2 |
+| K-36 | 2026-12-14 | Eğitimde kullanıcı başına **en fazla 168 saatlik çapa** (7 gün); fazlası seed 42 ile örneklenir | Uzun kayıtlı birkaç kullanıcı modeli domine etmesin | TRD 2 |
+| K-37 | 2026-12-14 | **Docker:** `python:3.12-slim`, tek aşama. Docker Desktop kurulmaz; imaj yalnızca Render'da derlenir. Render ortam tipi Docker (K-21'i ayrıntılandırır) | Kurulum maliyeti; 1. gün iskelet sürümle Render'da erken test | TRD 5 |
+| K-38 | 2026-12-14 | **Chart.js repoya dahil** (`web/vendor/chart.umd.min.js`); indirme kullanıcı onayıyla | Demo bir CDN'e bağlı kalmasın | TRD 1 |
+| K-39 | 2026-12-14 | **Kararlılık ölçütü Jaccard**: 5 seed, 10 çift, ortalama ≥ 0,80; tutmazsa önce `diag` kovaryans, sonra K − 1 denenir | Daha sıkı ve savunması kolay | TRD 3 |
+| K-40 | 2026-12-14 | **What-If ufku 240 dk, adım 5 dk** (49 nokta); ulaşılmazsa `null`, arayüzde "> 4 sa" | < 500 ms hedefine sığar | TRD 3 |
+| K-41 | 2026-12-14 | **Mimari:** çevrimdışı pipeline → `artifacts/` (repoya commit, < 10 MB) → durumsuz FastAPI. Sandbox durumu tarayıcıda tutulur. Güvenli süre ve renk bandı tarayıcıda What-If eğrisinden hesaplanır. Özellik kodu `app/scoring.py` içinde ortak | Render yeniden başlasa da durum kaybolmasın; eşik değişimi ≤ 1 sn; eğitim ve sunucu aynı formülü kullansın | TRD 1, 4 |
+| K-42 | 2026-12-14 | Sunucu bağımlılıkları yalnızca fastapi, uvicorn, numpy, scikit-learn ve joblib (pandas yok); `scikit-learn==1.9.1` ve `numpy==2.5.4` sabit | 512 MB RAM'e sığsın; model dosyası yüklenebilsin | TRD 5 |
+| K-43 | 2026-12-14 | **TRD teknik varsayılanları:** 60 dk'yı aşan etkileşim kırpılır; GMM `full`, K = 2–8, `n_init=5`; yüksek risk bileşeni = en yüksek z-ortalama indeksi; özellikler %1–%99'a kırpılır (kırpılınca `ood`); profil aralıkları < 30 / 45–65 / ≥ 75; replay günü veri ≥ 48 sa ise ikinci gün | Sade, açıklanabilir ve test edilebilir başlangıç; EDA ve eğitimde gerekirse yeni kararla değişir | TRD 2–3 |
 
 ## Devamlılık — Kaldığımız yer
 
 **Şu an:**
-- Aşama: **belgeleme**. 6 belgenin 4'ü hazır (INTENT, DESIGN, CLAUDE, MEMORY).
+- Aşama: **belgeleme**. 6 belgenin 5'i hazır (INTENT, DESIGN, CLAUDE, MEMORY, TRD).
 - **Henüz hiç kod yazılmadı.**
 
 **Sıradaki:**
-- `TRD.md` ⏳, ardından `ROADMAP.md` ⏳.
+- `ROADMAP.md` ⏳ (tam 8 durak, K-30).
 - Kullanıcı her belgeyi ayrı bir turda ve bir slayt görseliyle ister. Kodlamaya ancak açıkça izin verince geçilir.
 
 **Çalışma şekli (kullanıcı tercihi):**
@@ -97,12 +110,15 @@
 - Puan 10/10 olana kadar seçenekli kısa sorular sorulur; belge cevaplara göre güncellenir.
 
 **Bekleyen işler:**
-- [ ] TRD'ye taşınacaklar: 5 özelliğin formülleri, uygulama → kategori eşlemesi, klasör yapısı, API sözleşmesi, Render ayarları.
-- [ ] EDA'da zaman damgalarının saat dilimi (UTC mi?) doğrulanacak.
+- [x] TRD'ye taşınacaklar: özellik formülleri, kategori eşlemesi kuralı, klasör yapısı, API sözleşmesi, Render ayarları (2026-12-14, TRD v1.0).
+- [ ] EDA'da zaman damgalarının saat dilimi belirlenecek (K-35).
+- [ ] 87 uygulamanın kategori eşlemesi (`config.APP_CATEGORY`) EDA'da çıkarılacak.
 - [ ] Kodlama başlayınca `pytest`, `dijital` ortamına kurulacak.
+- [ ] Chart.js dosyası kullanıcı onayıyla indirilecek (K-38).
+- [ ] `CLAUDE.md` belge tablosunda TRD satırı da hâlâ ⏳. ✅ olarak güncellenecek.
 - [ ] DESIGN linter'ı (`npx -p @google/design.md designmd lint DESIGN.md`) çalıştırılmadı. npm'den indirme için onay gerekiyor; Node kurulu mu bilinmiyor.
 - [ ] `CLAUDE.md` belge tablosunda MEMORY satırı hâlâ ⏳. ✅ olarak güncellenecek.
-- [ ] `MEMORY.md` commit'i push edilmedi (kullanıcı onayı bekleniyor).
+- [x] `MEMORY.md` commit'i push edildi (`a11524c`).
 - [ ] Jüri deposu henüz açılmadı.
 - [ ] Kullanıcıya GitHub'da "Keep my email addresses private" ayarını açması önerildi; kullanıcıda bekliyor.
 
@@ -118,17 +134,17 @@
 | Belge | Durum | Sürüm | Tarih | Kanıt |
 |---|---|---|---|---|
 | INTENT.md | ✅ | v1.0 | 2026-12-14 | `c6e2080` |
-| DESIGN.md | ✅ | v1.0 | 2026-12-14 | `c6e2080` |
+| DESIGN.md | ✅ | v1.1 | 2026-12-14 | `c6e2080` → TRD commit'i |
 | CLAUDE.md | ✅ | v1.0 | 2026-12-14 | `c6e2080` |
-| MEMORY.md | ✅ | v1.0 | 2026-12-14 | bu belgenin commit'i |
-| TRD.md | ⏳ | — | — | — |
+| MEMORY.md | ✅ | v1.0 | 2026-12-14 | `a11524c` |
+| TRD.md | ✅ | v1.0 | 2026-12-14 | TRD commit'i |
 | ROADMAP.md | ⏳ | — | — | — |
 
 **Yolculuğun durakları**
 
 | Durak | Ne | Durum | Tarih | Kanıt |
 |---|---|---|---|---|
-| 0 | Hazırlık: ortam, Git ve belgeler | 🔄 devam ediyor (4/6 belge) | 2026-12-07 → | `c6e2080` |
+| 0 | Hazırlık: ortam, Git ve belgeler | 🔄 devam ediyor (5/6 belge) | 2026-12-07 → | `c6e2080` |
 | 1 | `ROADMAP.md` ⏳ yazılınca doldurulacak | ⏳ | — | — |
 | 2 | ″ | ⏳ | — | — |
 | 3 | ″ | ⏳ | — | — |

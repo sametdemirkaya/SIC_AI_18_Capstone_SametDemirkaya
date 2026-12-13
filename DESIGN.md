@@ -136,7 +136,7 @@ components:
 # DESIGN — Dijital Risk Paneli
 
 > Ürünün tasarım sözleşmesi. Önce neden, sonra ne. Her karar gerekçesiyle buraya işlenir. CLAUDE.md ile çelişirse **DESIGN.md kazanır**.
-> Kaynak: INTENT.md v1.0 · Format: Google Labs `design.md` (alpha) · Durum: **ONAYLANDI v1.0**
+> Kaynak: INTENT.md v1.0 · Format: Google Labs `design.md` (alpha) · Durum: **ONAYLANDI v1.1** (v1.1: özellik kartları 5 → 6, bkz. MEMORY K-34)
 
 ## Problem
 
@@ -161,7 +161,7 @@ Tek sayfalık, **Türkçe** web arayüzü. Üst çubukta sekmeler ve **risk eşi
    - Büyük **güvenli süre** ("Eşiğe 42 dk")
    - 24 saatlik **risk zaman çizelgesi** (eşik yatay çizgi olarak gösterilir)
    - Son 10 olaylık **olay akışı** (saat · uygulama · süre)
-   - 5 **özellik kartı**: gece kullanım oranı, uygulama değiştirme sıklığı, ortalama oturum süresi, son 1 saatlik aktivite, **sosyal medya + video oranı**
+   - 6 **özellik kartı** (2×3 ızgara): gece kullanım oranı, uygulama değiştirme sıklığı, ortalama oturum süresi, son 1 saatlik aktivite, **sosyal medya + video oranı**, **son 24 saatte toplam kullanım**
 4. **Durdur** ve **Sıfırla** düğmeleri bulunur.
 
 **Akış B — Etkileşimli Sandbox**
@@ -181,7 +181,7 @@ Tek sayfalık, **Türkçe** web arayüzü. Üst çubukta sekmeler ve **risk eşi
 
 **Akış C — Model (statik açıklama sekmesi)**
 1. **BIC grafiği:** Bileşen sayısına göre BIC değeri; seçilen K vurgulanır.
-2. **Küme profilleri tablosu:** Her bileşen için 5 özelliğin ortalaması ve kullanıcı-pencere oranı. "Yüksek risk" bileşeni kırmızı rozetle işaretlenir.
+2. **Küme profilleri tablosu:** Her bileşen için 6 özelliğin ortalaması ve kullanıcı-pencere oranı. "Yüksek risk" bileşeni kırmızı rozetle işaretlenir.
 3. **Gerekçe metni:** Bu bileşenin neden "yüksek risk" sayıldığı, 2–3 cümle.
 4. **Kararlılık sonucu:** 5 seed'de yüksek risk bileşeninin örtüşme oranı (hedef ≥ %80).
 5. **Veri özeti:** Toplam kullanıcı, eğitim/test kullanıcı sayıları, kullanılan pencere sayısı.
