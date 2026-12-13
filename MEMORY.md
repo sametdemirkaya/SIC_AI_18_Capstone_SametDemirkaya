@@ -28,7 +28,8 @@
 | 2026-12-14 | `TRD.md` v1.0 yazıldı (6 ana başlık; 2 tur soru-cevap). `DESIGN.md` v1.1'e güncellendi: 6 özellik kartı | `a49fd99` |
 | 2026-12-14 | `ROADMAP.md` v1.0 yazıldı (Faz 0 ve Faz 1–8; 2 tur soru-cevap). `DESIGN.md` v1.2: linter yerine elle kontrol. `CLAUDE.md` v1.1: ⏳ işaretleri kaldırıldı. **Belgeleme aşaması bitti** | `0b90d06` |
 | 2026-12-14 | `CLAUDE.md` v1.2: "Oturum ve faz başlangıcı" kuralı eklendi (K-50) | `2614194` |
-| 2026-12-14 | **Faz 1 kodu:** `pytest` 9.1.1 kuruldu. Eklenenler: `requirements.txt` ve `requirements-dev.txt` (sürümler sabit), `config.py`, `app/main.py` (`/api/health`, `/`, `/static`), `web/index.html` ve `web/styles.css` (DESIGN token'ları), Chart.js 4.6.3, `Dockerfile`, `.dockerignore`, `pytest.ini`, `tests/test_api.py`. Yerelde 4 test geçti; `uvicorn` ve tarayıcı kontrolü tamam | bu commit |
+| 2026-12-14 | **Faz 1 kodu:** `pytest` 9.1.1 kuruldu. Eklenenler: `requirements.txt` ve `requirements-dev.txt` (sürümler sabit), `config.py`, `app/main.py` (`/api/health`, `/`, `/static`), `web/index.html` ve `web/styles.css` (DESIGN token'ları), Chart.js 4.6.3, `Dockerfile`, `.dockerignore`, `pytest.ini`, `tests/test_api.py`. Yerelde 4 test geçti; `uvicorn` ve tarayıcı kontrolü tamam | `3abdab4` |
+| 2026-12-14 | **Faz 1 tamam:** Render Web Service `dijital-risk-paneli` (Docker, Frankfurt, Free, `main`, sağlık kontrolü `/api/health`, otomatik dağıtım) canlı: https://dijital-risk-paneli.onrender.com. GitHub uygulaması yalnızca bu depoya yetkili. Canlıda `/`, `/static/*` ve `/api/health` 200 | bu commit |
 
 ### Bulgular ve öğrenimler
 
@@ -48,6 +49,7 @@
 | 2026-12-14 | **Eksik araçlar:** Docker ve Node kurulu değil; `dijital` ortamında pytest yok, httpx var | Docker yerelde test edilmez (K-37); pytest kodlama başlarken kurulur |
 | 2026-12-14 | **Sürüm bağımlılığı:** `model.joblib`, aynı scikit-learn sürümüyle yüklenmek zorunda | Sunucuda `scikit-learn==1.9.1` ve `numpy==2.5.4` sabitlenir (K-42) |
 | 2026-12-14 | **Linux kuru çözümleme:** Sunucu bağımlılıkları `manylinux` + Python 3.12 için çözüldü; `scikit-learn==1.9.1` ve `numpy==2.5.4` wheel'leri mevcut. Sunucuda starlette 1.10.0 ve pydantic 2.14.4 gelir (yerelde 1.3.1 ve 2.14.3) | Bunlar model dosyasına girmediği için sorun yok |
+| 2026-12-14 | **Render ölçümleri:** sıcak `/api/health` ~0,10 s (Frankfurt). 18 dk boşta bekledikten sonra **soğuk başlangıç 17,4 s**; hemen ardından 0,18 s | Demodan en az 1 dk önce `/api/health` açılarak servis uyandırılır |
 | 2026-12-14 | **pytest uyarıları:** starlette TestClient için `httpx` ve anyio kullanımdan kalkma uyarıları veriyor | Kütüphane içi uyarı; testleri etkilemiyor |
 | 2026-12-14 | **127.0.0.1 sayfası:** Git Credential Manager'ın tarayıcı akışında açılan beyaz `127.0.0.1` sayfası normaldir; yetki yerel olarak teslim edilir | Kullanıcıya açıklandı |
 
@@ -109,16 +111,18 @@
 | K-52 | 2026-12-14 | **Chart.js 4.6.3** (MIT) sabitlendi. Dosya jsDelivr'den indirildi ve npm paketiyle (sha512 bütünlük kontrolü) birebir aynı olduğu doğrulandı | Tekrarlanabilirlik ve güvenli kaynak | `web/vendor/` |
 | K-53 | 2026-12-14 | Yazı tipleri şimdilik **yedek yığınla** tanımlı (Inter → system-ui; JetBrains Mono → Consolas). Font dosyalarının kaynağı **Faz 6**'da kararlaştırılır | Faz 1'de indirme ve dış bağımlılık yok | `web/styles.css` |
 | K-54 | 2026-12-14 | `.claude/launch.json` (yerel önizleme ayarı) repoya girmez; `.gitignore`'a eklendi | Yerel yollar içeriyor | `.gitignore` |
+| K-55 | 2026-12-14 | Render bölgesi **Frankfurt (EU Central)**, plan **Free**, servis adı `dijital-risk-paneli` | Türkiye'ye en düşük gecikme (< 500 ms hedefi); bölge sonradan değiştirilemez; URL addan türer | Render |
+| K-56 | 2026-12-14 | Etkileşim birleştirmede notebook'taki **`>` 1 dk** kuralı kullanılır (TRD'deki "≥" yazımı yerine; kullanıcı onayı) | TRD "data_prep.ipynb kuralı uygulanır" diyor; ~599.635 ile karşılaştırma anlamlı olsun | `pipeline/load.py` |
+| K-57 | 2026-12-14 | EDA için `ipykernel` ve `nbconvert` geliştirme bağımlılığı olarak eklenir (kullanıcı onayı) | `notebooks/eda.ipynb` çalıştırılabilsin; sunucuya gitmez | `requirements-dev.txt` |
 
 ## Devamlılık — Kaldığımız yer
 
 **Şu an:**
-- Aşama: **Faz 1** sürüyor. Kod tamam ve yerelde doğrulandı; commit atıldı. **Render bağlantısı** bekleniyor.
+- Aşama: **Faz 1 tamam** (Render'da canlı). **Faz 2** başladı; planı kullanıcı onayladı.
 - **Henüz hiç kod yazılmadı.**
 
 **Sıradaki:**
-- Faz 1'i kapat: push (onayla) → kullanıcı Render hesabını açar ve Web Service kurar (Docker, `main`, `/api/health`) → canlıda `/api/health` 200 → soğuk başlangıç süresini ölç ve buraya yaz → karnede Durak 1 ✅.
-- Ardından **Faz 2 — Veri yükleme + EDA** (faz başlangıcı kuralı K-50 uygulanır).
+- **Faz 2 — Veri yükleme + EDA:** ipykernel/nbconvert → `pipeline/load.py` → `test_load.py` → `eda.ipynb` → ✋ saat farkı ve kategori tablosu kullanıcı onayına → commit ve push onayı.
 - Kullanıcı her belgeyi ayrı bir turda ve bir slayt görseliyle ister. Kodlamaya ancak açıkça izin verince geçilir.
 
 **Çalışma şekli (kullanıcı tercihi):**
@@ -134,7 +138,7 @@
 - [x] Chart.js 4.6.3 indirildi ve doğrulandı (K-52).
 - [x] `CLAUDE.md` belge tablosundaki ⏳ işaretleri kaldırıldı (CLAUDE v1.1).
 - [x] DESIGN linter'ı: çalıştırılmayacak, elle kontrol yapılacak (K-47).
-- [ ] Render hesabı Faz 1'de kullanıcı tarafından açılacak (K-46); ardından soğuk başlangıç süresi ölçülecek.
+- [x] Render servisi kuruldu ve canlı; soğuk başlangıç 17,4 s (K-46, K-55).
 - [ ] Faz 6: Inter ve JetBrains Mono yazı tiplerinin kaynağı kararlaştırılacak (K-53).
 - [x] `MEMORY.md` commit'i push edildi (`a11524c`).
 - [ ] Jüri deposu henüz açılmadı.
@@ -144,6 +148,7 @@
 - Python: `C:\Users\UKB\anaconda3\envs\dijital\python.exe` (kullanıcı için: `conda activate dijital`)
 - Git: `C:\Program Files\Git\cmd\git.exe` · uzak depo: `origin` → `sametdemirkaya/SIC_AI_18_Capstone_SametDemirkaya`
 - Push, asistanın kabuğunda giriş isteyebilir. Sorun çıkarsa kullanıcının Terminal panelinde çalıştırılır.
+- Canlı: https://dijital-risk-paneli.onrender.com (Render, Frankfurt, Free; soğuk başlangıç ~17 s)
 
 ## İlerleme gözlemi — Karne
 
@@ -163,7 +168,7 @@
 | Durak | Ne | Durum | Tarih | Kanıt |
 |---|---|---|---|---|
 | 0 | Hazırlık: ortam, Git ve belgeler | ✅ (6/6 belge) | 2026-12-07 → 2026-12-14 | `0b90d06` |
-| 1 | Kurulum + iskelet dağıtım (Render'da `/api/health`) | 🔄 kod ✅, Render bekleniyor | 2026-12-14 → | bu commit |
+| 1 | Kurulum + iskelet dağıtım (Render'da `/api/health`) | ✅ | 2026-12-14 | `3abdab4` + bu commit; canlı `/api/health` 200 |
 | 2 | Veri yükleme + EDA (saat farkı, kategori eşlemesi) | ⏳ | — | — |
 | 3 | Pencereler + 6 özellik (sızıntısız bölme) | ⏳ | — | — |
 | 4 | GMM + doğrulama (BIC, Jaccard ≥ 0,80, kullanıcı onayı) | ⏳ | — | — |
