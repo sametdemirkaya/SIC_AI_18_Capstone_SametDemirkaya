@@ -4,7 +4,7 @@ Bu projede çalışan yapay zekâ asistanının kuralları. Kurallar açık yaz�
 
 **Denge:** Bu kurallar hızdan çok dikkati önceler. Tek satırlık önemsiz işlerde sağduyunu kullan.
 
-> Durum: **ONAYLANDI v1.1** (v1.1: belge tablosundaki yer tutucular kaldırıldı)
+> Durum: **ONAYLANDI v1.2** (v1.1: belge tablosundaki yer tutucular kaldırıldı; v1.2: oturum ve faz başlangıcı kuralı eklendi)
 
 ## Proje
 
@@ -35,6 +35,11 @@ Bu projede çalışan yapay zekâ asistanının kuralları. Kurallar açık yaz�
 
 ## Kurallar
 
+- **Oturum ve faz başlangıcı (kod yazmadan önce, her seferinde):**
+  1. `MEMORY.md` → **Devamlılık** bölümünü oku: neredeyiz, sıradaki ne, bekleyen işler neler.
+  2. `ROADMAP.md` → içinde bulunulan **fazın** görevlerini, doğrulamasını ve Git kontrol noktasını oku.
+  3. Görevin ilgili olduğu `TRD.md` ve `DESIGN.md` bölümlerini oku. Kapsamda tereddüt varsa `INTENT.md` dosyasına bak.
+  4. Kullanıcıya kısa bir `adım → doğrula` planı göster ve her adımın dayandığı belge bölümünü yaz. Plan onaylanmadan kod yazma.
 - Her Python komutu `dijital` ortamında çalışır. `base` ortamına veya sisteme paket kurulmaz.
 - Her görevin sonunda uygulama (`uvicorn`) hatasız ayağa kalkar ve testler geçer. Doğrulanmamış iş "bitti" sayılmaz.
 - Görevler `ROADMAP.md` sırasıyla yapılır. Teknik ayrıntı (klasör yapısı, API sözleşmesi, özellik formülleri) `TRD.md` dosyasından alınır.

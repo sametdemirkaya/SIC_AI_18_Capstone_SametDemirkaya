@@ -26,7 +26,8 @@
 | 2026-12-14 | Kullanıcı private depo açtı: `github.com/sametdemirkaya/SIC_AI_18_Capstone_SametDemirkaya`. Yerelde `git init`, `.gitignore` ve `origin` kuruldu; ilk commit kullanıcı onayıyla push edildi | `c6e2080` |
 | 2026-12-14 | `MEMORY.md` v1.0 yazıldı (memory slaytı esas alındı; 1 tur soru-cevap) | `a11524c` |
 | 2026-12-14 | `TRD.md` v1.0 yazıldı (6 ana başlık; 2 tur soru-cevap). `DESIGN.md` v1.1'e güncellendi: 6 özellik kartı | `a49fd99` |
-| 2026-12-14 | `ROADMAP.md` v1.0 yazıldı (Faz 0 ve Faz 1–8; 2 tur soru-cevap). `DESIGN.md` v1.2: linter yerine elle kontrol. `CLAUDE.md` v1.1: ⏳ işaretleri kaldırıldı. **Belgeleme aşaması bitti** | bu belgenin commit'i |
+| 2026-12-14 | `ROADMAP.md` v1.0 yazıldı (Faz 0 ve Faz 1–8; 2 tur soru-cevap). `DESIGN.md` v1.2: linter yerine elle kontrol. `CLAUDE.md` v1.1: ⏳ işaretleri kaldırıldı. **Belgeleme aşaması bitti** | `0b90d06` |
+| 2026-12-14 | `CLAUDE.md` v1.2: "Oturum ve faz başlangıcı" kuralı eklendi (K-50) | bu commit |
 
 ### Bulgular ve öğrenimler
 
@@ -100,6 +101,7 @@
 | K-47 | 2026-12-14 | **DESIGN linter'ı çalıştırılmaz**; kontrast elle kontrol edilir (≥ 4.5:1). DESIGN v1.2 | Node yok; 2 günlük süre; kontrastlar zaten hesaplandı | DESIGN Başarı 4, ROADMAP Faz 7 |
 | K-48 | 2026-12-14 | Faz 8'de kısa Türkçe **README.md** yazılır | Jüri deposuna giriş noktası | ROADMAP Faz 8 |
 | K-49 | 2026-12-14 | Plan: Gün 1'de Faz 1–4, Gün 2'de Faz 5–8 (~22 sa). İskelet dağıtım Gün 1'in ilk işi. Faz, tahminin 1,5 katını aşarsa kesme listesine bakılır | Render ve Docker riskini en başta yakalamak | ROADMAP |
+| K-50 | 2026-12-14 | **Oturum ve faz başlangıcı kuralı** (CLAUDE v1.2): Kod yazmadan önce MEMORY Devamlılık → ROADMAP'teki faz → ilgili TRD ve DESIGN bölümleri okunur. Kullanıcıya belge referanslı bir `adım → doğrula` planı gösterilir; onay gelmeden kod yazılmaz | CLAUDE.md her oturumda otomatik yüklenir ama diğer belgeler yüklenmez; yeni oturumlarda ve uzun konuşmalarda kurallara uyum güvenceye alınsın | CLAUDE Kurallar |
 
 ## Devamlılık — Kaldığımız yer
 
@@ -141,17 +143,17 @@
 | Belge | Durum | Sürüm | Tarih | Kanıt |
 |---|---|---|---|---|
 | INTENT.md | ✅ | v1.0 | 2026-12-14 | `c6e2080` |
-| DESIGN.md | ✅ | v1.2 | 2026-12-14 | `c6e2080` → `a49fd99` → ROADMAP commit'i |
-| CLAUDE.md | ✅ | v1.1 | 2026-12-14 | `c6e2080` → ROADMAP commit'i |
+| DESIGN.md | ✅ | v1.2 | 2026-12-14 | `c6e2080` → `a49fd99` → `0b90d06` |
+| CLAUDE.md | ✅ | v1.2 | 2026-12-14 | `c6e2080` → `0b90d06` → bu commit |
 | MEMORY.md | ✅ | v1.0 | 2026-12-14 | `a11524c` |
 | TRD.md | ✅ | v1.0 | 2026-12-14 | `a49fd99` |
-| ROADMAP.md | ✅ | v1.0 | 2026-12-14 | ROADMAP commit'i |
+| ROADMAP.md | ✅ | v1.0 | 2026-12-14 | `0b90d06` |
 
 **Yolculuğun durakları**
 
 | Durak | Ne | Durum | Tarih | Kanıt |
 |---|---|---|---|---|
-| 0 | Hazırlık: ortam, Git ve belgeler | ✅ (6/6 belge) | 2026-12-07 → 2026-12-14 | ROADMAP commit'i |
+| 0 | Hazırlık: ortam, Git ve belgeler | ✅ (6/6 belge) | 2026-12-07 → 2026-12-14 | `0b90d06` |
 | 1 | Kurulum + iskelet dağıtım (Render'da `/api/health`) | ⏳ | — | — |
 | 2 | Veri yükleme + EDA (saat farkı, kategori eşlemesi) | ⏳ | — | — |
 | 3 | Pencereler + 6 özellik (sızıntısız bölme) | ⏳ | — | — |
