@@ -1,0 +1,139 @@
+# MEMORY — Yol Günlüğü
+
+> Hangi adımda ne yaptık, hangi kararı niye verdik, sıradaki ne: hepsi tarih sırasıyla burada. Model günler sonra geri dönse bile bu dosyayı okuyarak kaldığı yerden devam edebilir.
+>
+> **Kurallar**
+> - Yalnızca ekle. Eski satır silinmez. Değişen bir karar için yeni satır yazılır ("K-xx'in yerine geçer").
+> - Her satır tarihlidir (YYYY-AA-GG). Varsa geri dönülebilir iz olarak commit kısa hash'i yazılır.
+> - Karar defterindeki karar tartışılmaz; değiştirmek için yeni karar satırı açılır.
+> - **Görev bazlı:** Tamamlanan her görev, karar ve bulgu için tek satır yazılır. Komut düzeyinde ayrıntı yazılmaz.
+> - **Asistan otomatik ekler:** Kayıt aynı görev içinde yapılır ve o görevin commit'ine girer. Kullanıcı satırları push onayı sırasında görür.
+> - Bu dosya her görevin sonunda güncellenir (bkz. CLAUDE.md → Kurallar).
+>
+> Durum: **ONAYLANDI v1.0** · `⏳` = henüz oluşturulmamış belge
+
+## Yol günlüğü — Ne yaptık?
+
+| Tarih | Ne yaptık | İz |
+|---|---|---|
+| 2026-12-07 | Öneri PDF'i (TR), LSApp README'si, `data_prep.ipynb` ve `lsapp.tsv.gz` incelendi; verinin temel istatistikleri çıkarıldı | — |
+| 2026-12-07 | Anaconda bulundu: `C:\Users\UKB\anaconda3` (PATH'te değil; base ortamında Python 3.14.6) | — |
+| 2026-12-07 | `dijital` conda ortamı kuruldu. GMM ve FastAPI deneme (smoke) testleri geçti. Sürümler: Python 3.12.16 · pandas 3.1.0 · numpy 2.5.4 · scikit-learn 1.9.1 · scipy 1.18.1 · joblib 1.6.0 · fastapi 0.138.0 · uvicorn 0.52.4 · matplotlib 3.11.2 · seaborn 0.13.2 | — |
+| 2026-12-14 | `INTENT.md` v1.0 yazıldı (EN öneri PDF'i ve intent slaytı esas alındı; 3 tur soru-cevap) | `c6e2080` |
+| 2026-12-14 | `DESIGN.md` v1.0 yazıldı (slayttaki 5 bölüm ve Google Labs `design.md` alpha formatı; 2 tur soru-cevap) | `c6e2080` |
+| 2026-12-14 | `CLAUDE.md` v1.0 yazıldı (slayttaki 4 bölüm ve Karpathy'nin 4 ilkesi; 3 tur soru-cevap) | `c6e2080` |
+| 2026-12-14 | Git for Windows 2.56.1 winget ile kuruldu (kurulum dosyasının hash'i doğrulandı; Git Credential Manager 3.1.0 etkin). Global git kimliği: `Samet Demirkaya` ve GitHub noreply e-postası; varsayılan dal `main` | — |
+| 2026-12-14 | Kullanıcı private depo açtı: `github.com/sametdemirkaya/SIC_AI_18_Capstone_SametDemirkaya`. Yerelde `git init`, `.gitignore` ve `origin` kuruldu; ilk commit kullanıcı onayıyla push edildi | `c6e2080` |
+| 2026-12-14 | `MEMORY.md` v1.0 yazıldı (memory slaytı esas alındı; 1 tur soru-cevap) | bu belgenin commit'i |
+
+### Bulgular ve öğrenimler
+
+| Tarih | Bulgu | Sonuç / ne yapılacak |
+|---|---|---|
+| 2026-12-07 | **Veri boyutu:** 3.658.589 satır, 292 kullanıcı, 87 uygulama, 76.247 orijinal oturum. Notebook'taki birleştirme sonrası: 599.635 etkileşim, 33.220 oturum | Öneri PDF'indeki sayılar doğru |
+| 2026-12-07 | **Olay tipleri:** Opened 1.673.261 · Closed 1.667.014 · User Interaction 313.829 · Broken 4.485 | Gürültülü olaylar temizlenecek |
+| 2026-12-07 | **Kayıt süresi çok değişken:** ortalama 15,7 gün, medyan 4,8 gün; 32 kullanıcıda < 1 gün, 116 kullanıcıda < 3 gün; en uzun ~220 gün | Test kullanıcısında ≥ 24 saat şartı; "ısınma" rozeti |
+| 2026-12-07 | **Saat dağılımı:** 00–03 yoğun, 09 en düşük, 20–21 en yüksek. Zaman damgaları UTC olabilir | **Açık:** EDA'da doğrulanacak; gece özelliği buna göre tanımlanacak |
+| 2026-12-07 | **Dosya biçimi:** `lsapp.tsv.gz` içinde tar arşivi var. İlk satıra tar başlığı, sona boş dolgu satırı karışıyor | Veri okunurken ayıklanacak |
+| 2026-12-07 | **Bellek sızıntısı:** scikit-learn, Windows + MKL ortamında KMeans için bellek sızıntısı uyarısı veriyor (GMM başlangıçta KMeans kullanır) | `OMP_NUM_THREADS=2` |
+| 2026-12-07 | **PowerShell 5.1 tırnak sorunu:** Python'a `-c` ile verilen koddaki çift tırnaklar bozuluyor | Python kodu dosyaya yazılıp öyle çalıştırılır |
+| 2026-12-07 | **conda kullanım şartları:** Ortam kurulurken conda, kanalların kullanım şartlarını kendi ayarıyla otomatik kabul etti | Bilgi |
+| 2026-12-14 | **Eksik özellik:** Öneride tanımlanan 4 özellik uygulamanın türünü içermiyor. Bu haliyle Sandbox'taki 6 uygulama riski aynı şekilde etkilerdi | K-16 |
+| 2026-12-14 | **git ve PATH:** Asistanın kabuğunda `git` PATH'te değil | Tam yol kullanılır: `C:\Program Files\Git\cmd\git.exe` |
+| 2026-12-14 | **Etkileşimsiz kabuk:** Asistanın kabuğu GitHub giriş penceresini açamıyor ("terminal prompts disabled") | İlk push kullanıcının Terminal panelinde yapıldı. Kimlik artık Windows'ta kayıtlı |
+| 2026-12-14 | **127.0.0.1 sayfası:** Git Credential Manager'ın tarayıcı akışında açılan beyaz `127.0.0.1` sayfası normaldir; yetki yerel olarak teslim edilir | Kullanıcıya açıklandı |
+
+## Karar defteri — Niye böyle?
+
+| ID | Tarih | Karar | Gerekçe | Nerede |
+|---|---|---|---|---|
+| K-01 | 2026-12-07 | Ayrı conda ortamı `dijital`, Python 3.12 | `base` ortamını korumak; 3.14 çok yeni; ortam tekrar kurulabilir olsun | CLAUDE.md Stack |
+| K-02 | 2026-12-14 | Birincil kullanıcı **jüri ve eğitmenler** | Eğitim projesi; amaç ikna edici bir canlı demo | INTENT Kullanıcı |
+| K-03 | 2026-12-14 | Teslim süresi **~2 gün**; öncelik "demoda çalışan uçtan uca akış" | Kullanıcının kısıtı | INTENT Bağlam |
+| K-04 | 2026-12-14 | **Doğrulama:** BIC + yorumlanabilirlik + kararlılık (5 seed, ≥ %80). Vekil etiket ve AUC yok | Veride etiket yok; dürüst ve gösterilebilir ölçüt | INTENT 6 |
+| K-05 | 2026-12-14 | İki mod da (Canlı Akış ve Sandbox) **zorunlu** | Aynı model ve backend'i kullandıkları için ek maliyet sınırlı | INTENT 8 |
+| K-06 | 2026-12-14 | Risk eşiği **ayarlanabilir**: varsayılan %70, aralık %50–%95 | Etkisi demoda jüriye gösterilebilsin | INTENT 2, DESIGN |
+| K-07 | 2026-12-14 | **Bulutta herkese açık link** | Jüri kurulum yapmadan erişsin | INTENT 8 |
+| K-08 | 2026-12-14 | Sandbox'ta 6 uygulama: YouTube, Instagram, Facebook, Twitter, WhatsApp, Chrome | Hepsi LSApp'te var ve tanıdık | INTENT 5 |
+| K-09 | 2026-12-14 | API yanıt süresi **< 500 ms**; kararlılık eşiği ≥ %80 (önce 200 ms ve %90 önerilmişti, gevşetildi) | Ücretsiz bulut planı ve 2 günlük süre | INTENT 6–7 |
+| K-10 | 2026-12-14 | Arayüz dili **Türkçe** | Kullanıcı tercihi | INTENT 8, DESIGN |
+| K-11 | 2026-12-14 | Sandbox **gerçek profil pencereleriyle** başlar (düşük, orta, yüksek ya da bir test kullanıcısı); sentetik profil yok | Veri gerçek kalsın | INTENT 5, DESIGN B |
+| K-12 | 2026-12-14 | **Koyu tema**, tek yeşil vurgu rengi | Projeksiyonda kontrast; risk rengi öne çıksın | DESIGN Overview |
+| K-13 | 2026-12-14 | Canlı Akış hızı **60× / 360× / 720×** (varsayılan 720×, yani 24 sa ≈ 2 dk) | Demoda hızlı geçilsin, ilginç anlarda yavaşlatılabilsin | DESIGN A |
+| K-14 | 2026-12-14 | Renk bantları **eşiğe göre kayar** (eşik − 20 / eşik) | Eşik değişince anlam tutarlı kalsın | DESIGN Colors |
+| K-15 | 2026-12-14 | Üçüncü sekme **Model**: BIC grafiği, küme profilleri, gerekçe, kararlılık | K-04'teki doğrulamayı jüriye doğrudan göstermek | DESIGN C |
+| K-16 | 2026-12-14 | **5. özellik: "sosyal medya + video oranı"** (öneri PDF'inden sapma) | Bu özellik olmadan 6 uygulama riski aynı şekilde etkilerdi | DESIGN B, TRD ⏳ |
+| K-17 | 2026-12-14 | Sandbox'ta zaman **+5 dk / +15 dk / +1 sa** düğmeleriyle ilerler; her basış tek API çağrısı | Kontrollü ve net adımlı demo | DESIGN B |
+| K-18 | 2026-12-14 | Yalnızca masaüstü, en küçük ekran **1366×768**; mobil kapsam dışı | Laptop ve projeksiyon; süre kısıtı | DESIGN Layout |
+| K-19 | 2026-12-14 | DESIGN.md **Google Labs `design.md` (alpha)** formatında; bölüm başlıkları İngilizce, içerik Türkçe | Slayttaki "açık format" kuralı; ayrıştırıcı başlıkları tanısın | DESIGN |
+| K-20 | 2026-12-14 | Frontend **vanilla HTML/CSS/JS + Chart.js**, FastAPI tarafından sunulur | Derleme adımı yok, tek servis, tek dağıtım | CLAUDE Stack |
+| K-21 | 2026-12-14 | Dağıtım **Render** (ücretsiz plan) | GitHub'dan otomatik dağıtım; FastAPI için basit | CLAUDE Stack |
+| K-22 | 2026-12-14 | **pytest**; kod tanımlayıcıları İngilizce, yorumlar Türkçe | Kritik kısımlar (sızıntı, özellik, What-If, API) test edilsin | CLAUDE Kurallar |
+| K-23 | 2026-12-14 | **Çelişki sırası:** kapsamda INTENT, arayüzde DESIGN, teknikte TRD kazanır; CLAUDE hiçbirini geçersiz kılamaz | Slayttaki "çelişkide DESIGN kazanır" kuralının genelleştirilmesi | CLAUDE Kurallar |
+| K-24 | 2026-12-14 | `random_state=42`; `OMP_NUM_THREADS=2` | Tekrarlanabilirlik; Windows bellek sızıntısı | CLAUDE Kurallar |
+| K-25 | 2026-12-14 | **Git düzeni:** tek dal `main`; Conventional Commits; **her push'tan önce kullanıcı onayı**; `--force` yasak | Hız ve güvenlik; jüri deposu temiz kalsın | CLAUDE Kurallar |
+| K-26 | 2026-12-14 | Şimdilik kendi hesapta **private geçici depo**. Jüri deposu açılınca (beklenen: `github.com/edasaruhan/SIC_AI_18_Capstone_SametDemirkaya`) `jury` adıyla eklenir ve geçmiş oraya push edilir | Render 1. gün test edilebilsin; jüri deposuna Render bağlanamayabilir; yedek | CLAUDE Stack |
+| K-27 | 2026-12-14 | Depo **boş ve SHA-1** olarak açıldı (README, .gitignore ve lisans yok) | Geçmiş birleştirmesi gerekmesin; jüri deposu ve araçlarla uyum | CLAUDE Stack |
+| K-28 | 2026-12-14 | Ham veri (`lsapp.tsv.gz`) ve öneri dosyaları (PDF/DOCX) **depoda** | Jüri her şeyi tek yerde görsün ve sonuçları yeniden üretebilsin | CLAUDE Stack |
+| K-29 | 2026-12-14 | Commit e-postası **GitHub noreply** (`…+sametdemirkaya@users.noreply.github.com`) | Gerçek e-posta herkese açık geçmişte görünmesin | git global config |
+| K-30 | 2026-12-14 | ROADMAP **tam 8 kilometre taşı** (durak) olarak yazılır; karne bu 8 durağı izler | Memory slaytındaki "sekiz duraklı yolculuk" | MEMORY Karne, ROADMAP ⏳ |
+| K-31 | 2026-12-14 | MEMORY kayıtları **görev bazlı**, tek satır | Dosya kısa ve okunur kalsın; ara kararlar kaybolmasın | MEMORY Kurallar |
+| K-32 | 2026-12-14 | Kararları **asistan otomatik ekler**; kullanıcı push onayında görür | Hız; "yeni kararı hemen ekle" ilkesi | MEMORY Kurallar |
+| K-33 | 2026-12-14 | Belgeleme aşamasında **her belge 10/10 olunca** ayrı bir `docs:` commit'i atılır; push öncesi onay alınır | Geri dönülebilir iz; küçük ve okunur commit'ler | MEMORY, CLAUDE Kurallar |
+
+## Devamlılık — Kaldığımız yer
+
+**Şu an:**
+- Aşama: **belgeleme**. 6 belgenin 4'ü hazır (INTENT, DESIGN, CLAUDE, MEMORY).
+- **Henüz hiç kod yazılmadı.**
+
+**Sıradaki:**
+- `TRD.md` ⏳, ardından `ROADMAP.md` ⏳.
+- Kullanıcı her belgeyi ayrı bir turda ve bir slayt görseliyle ister. Kodlamaya ancak açıkça izin verince geçilir.
+
+**Çalışma şekli (kullanıcı tercihi):**
+- Her belge, gönderilen görseldeki standarda birebir uyarak yazılır.
+- Belge yazıldıktan sonra kendine 10 üzerinden puan verilir.
+- Puan 10/10 olana kadar seçenekli kısa sorular sorulur; belge cevaplara göre güncellenir.
+
+**Bekleyen işler:**
+- [ ] TRD'ye taşınacaklar: 5 özelliğin formülleri, uygulama → kategori eşlemesi, klasör yapısı, API sözleşmesi, Render ayarları.
+- [ ] EDA'da zaman damgalarının saat dilimi (UTC mi?) doğrulanacak.
+- [ ] Kodlama başlayınca `pytest`, `dijital` ortamına kurulacak.
+- [ ] DESIGN linter'ı (`npx -p @google/design.md designmd lint DESIGN.md`) çalıştırılmadı. npm'den indirme için onay gerekiyor; Node kurulu mu bilinmiyor.
+- [ ] `CLAUDE.md` belge tablosunda MEMORY satırı hâlâ ⏳. ✅ olarak güncellenecek.
+- [ ] `MEMORY.md` commit'i push edilmedi (kullanıcı onayı bekleniyor).
+- [ ] Jüri deposu henüz açılmadı.
+- [ ] Kullanıcıya GitHub'da "Keep my email addresses private" ayarını açması önerildi; kullanıcıda bekliyor.
+
+**Hızlı başvuru:**
+- Python: `C:\Users\UKB\anaconda3\envs\dijital\python.exe` (kullanıcı için: `conda activate dijital`)
+- Git: `C:\Program Files\Git\cmd\git.exe` · uzak depo: `origin` → `sametdemirkaya/SIC_AI_18_Capstone_SametDemirkaya`
+- Push, asistanın kabuğunda giriş isteyebilir. Sorun çıkarsa kullanıcının Terminal panelinde çalıştırılır.
+
+## İlerleme gözlemi — Karne
+
+**Belgeler**
+
+| Belge | Durum | Sürüm | Tarih | Kanıt |
+|---|---|---|---|---|
+| INTENT.md | ✅ | v1.0 | 2026-12-14 | `c6e2080` |
+| DESIGN.md | ✅ | v1.0 | 2026-12-14 | `c6e2080` |
+| CLAUDE.md | ✅ | v1.0 | 2026-12-14 | `c6e2080` |
+| MEMORY.md | ✅ | v1.0 | 2026-12-14 | bu belgenin commit'i |
+| TRD.md | ⏳ | — | — | — |
+| ROADMAP.md | ⏳ | — | — | — |
+
+**Yolculuğun durakları**
+
+| Durak | Ne | Durum | Tarih | Kanıt |
+|---|---|---|---|---|
+| 0 | Hazırlık: ortam, Git ve belgeler | 🔄 devam ediyor (4/6 belge) | 2026-12-07 → | `c6e2080` |
+| 1 | `ROADMAP.md` ⏳ yazılınca doldurulacak | ⏳ | — | — |
+| 2 | ″ | ⏳ | — | — |
+| 3 | ″ | ⏳ | — | — |
+| 4 | ″ | ⏳ | — | — |
+| 5 | ″ | ⏳ | — | — |
+| 6 | ″ | ⏳ | — | — |
+| 7 | ″ | ⏳ | — | — |
+| 8 | ″ (teslim) | ⏳ | — | — |
