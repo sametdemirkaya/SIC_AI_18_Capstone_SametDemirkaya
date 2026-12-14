@@ -38,7 +38,8 @@
 | 2026-12-14 | **Ekran taslağı:** Canlı Akış ve Sandbox, gerçek API verisiyle tasarım tuvalinde çizildi ve onaylandı (depoya girmedi) | Faz 6 planının parçası |
 | 2026-12-14 | **Faz 6 kodu:** `web/index.html`, `styles.css`, `app.js`; Canlı Akış (oynatma, zaman çizelgesi, olay akışı, 6 kart) ve Sandbox (profil, telefon, adımlar, What-If); dört ortak durum; yazı tipleri depoda; DESIGN v1.3; 43 test | `34391d8` |
 | 2026-12-14 | **Faz 6 tamam:** Render'daki `app.js` commit'le aynı (sha256); canlıda oynatma, Sandbox adımı (72 ms, %56 → %93) ve yazı tipleri çalışıyor; 1366×768'de kaydırma yok | `d7b0835` |
-| 2026-12-14 | **Faz 7 kodu:** Model sekmesi (BIC grafiği ve aralık notu, kararlılık %83 ve 10 çiftin aralığı, veri özeti, 8 bileşenli profil tablosu + genel ortalama, gerekçe); gerekçe metninin son cümlesi kaldırıldı; boş olay metni düzeltildi; 44 test | bu commit |
+| 2026-12-14 | **Faz 7 kodu:** Model sekmesi (BIC grafiği ve aralık notu, kararlılık %83 ve 10 çiftin aralığı, veri özeti, 8 bileşenli profil tablosu + genel ortalama, gerekçe); gerekçe metninin son cümlesi kaldırıldı; boş olay metni düzeltildi; 44 test | `1c7bcec` |
+| 2026-12-14 | **Faz 7 tamam:** canlıda üç sekme çalışıyor (oynatma, Sandbox %56 → %93, Model %83 ve 9 tablo satırı); üçü de 1366×768'de kaydırmasız; konsolda hata yok; canlı gerekçe metninde "teşhis" yok | bu commit |
 | 2026-12-14 | **Türkçe tarama:** üç sekmenin görünür metni, `aria-label` ve `title` değerleri tarandı. Kalan İngilizce: Sandbox ve What-If (ürün terimi, K-76), BIC (kısaltma), uygulama adları (veri) | DESIGN Başarı 5 |
 | 2026-12-14 | **Kontrast (Model sekmesi):** yeni renk çifti yok; tablo vurgusu `on-surface` / `surface-raised` 13,58:1, rozet `on-risk` / `risk-high` 5,18:1 | DESIGN Başarı 4 |
 
@@ -174,11 +175,10 @@
 ## Devamlılık — Kaldığımız yer
 
 **Şu an:**
-- Aşama: **Faz 7 kodu tamam** (Model sekmesi, Türkçe tarama, 44 test). Push ve canlıda üç sekme kontrolü bekleniyor; sonra **Faz 8**.
+- Aşama: **Faz 7 tamam** (üç sekme canlıda; 44 test). Sıradaki: **Faz 8**.
 - Kod: `app/` (main, api, schemas, artifacts, scoring), `pipeline/` (load, build_windows, train, export), `web/` (index, styles, app.js, vendor: Chart.js + yazı tipleri), `tests/` (44 test), `artifacts/` (model, live/, profiles). Yeniden üretim: `build_windows` → `train` → `export`.
 
 **Sıradaki:**
-- Faz 7 push'undan sonra canlıda üç sekme kontrol edilir.
 - Ardından **Faz 8 — Final dağıtım + teslim** (K-50): README, uçtan uca deneme, jüri deposu (açıldıysa).
 - Kullanıcı her belgeyi ayrı bir turda ve bir slayt görseliyle ister. Kodlamaya ancak açıkça izin verince geçilir.
 
@@ -232,5 +232,5 @@
 | 4 | GMM + doğrulama (BIC, Jaccard ≥ 0,80, kullanıcı onayı) | ✅ | 2026-12-14 | bu commit; K = 8, kararlılık 0,834, kullanıcı onaylı |
 | 5 | What-If + API (canlıda < 500 ms) | ✅ | 2026-12-14 | `4e84966` + bu commit; 39 test yeşil, Render'da skor 102–182 ms |
 | 6 | Arayüz: Canlı Akış + Sandbox | ✅ | 2026-12-14 | `34391d8` + bu commit; 43 test yeşil, canlıda kontrol edildi |
-| 7 | Model sekmesi + cila | 🔄 kod ✅, push bekleniyor | 2026-12-14 → | bu commit; 44 test yeşil |
+| 7 | Model sekmesi + cila | ✅ | 2026-12-14 | `1c7bcec` + bu commit; 44 test yeşil, üç sekme canlıda kontrol edildi |
 | 8 | Final dağıtım + teslim (README, jüri deposu) | ⏳ | — | — |
