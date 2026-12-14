@@ -2,6 +2,7 @@
 LSApp-main/
 pipeline/
 notebooks/
+cache/
 tests/
 *.pdf
 *.docx

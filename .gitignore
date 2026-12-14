@@ -25,3 +25,6 @@ LSApp-main/lsapp.tsv
 
 # Yerel önizleme ayarı (yerel yollar içerir)
 .claude/launch.json
+
+# Ara çıktılar (pipeline önbelleği; repoya ve sunucuya girmez)
+cache/
