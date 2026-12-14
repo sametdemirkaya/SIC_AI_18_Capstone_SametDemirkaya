@@ -5,13 +5,11 @@
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 
-const FEATURES = [
-  { key: "night_ratio", label: "Gece kullanım oranı", kind: "pct" },
-  { key: "switch_rate", label: "Uygulama değiştirme", unit: "/ sa", digits: 1 },
-  { key: "mean_session_min", label: "Ortalama oturum", unit: "dk", digits: 1 },
-  { key: "last_hour_min", label: "Son 1 saatlik aktivite", unit: "dk", digits: 0 },
-  { key: "social_video_ratio", label: "Sosyal medya + video", kind: "pct" },
+const FEATURES = [ // modelin 4 özelliği, hepsi dakika (K-78)
   { key: "total_min_24h", label: "Son 24 saatte toplam", unit: "dk", digits: 0 },
+  { key: "social_video_min", label: "Sosyal medya + video", unit: "dk", digits: 0 },
+  { key: "night_min", label: "Gece kullanımı", unit: "dk", digits: 0 },
+  { key: "mean_session_min", label: "Ortalama oturum", unit: "dk", digits: 1 },
 ];
 const BAND_LABEL = { low: "Düşük", mid: "Orta", high: "Yüksek" };
 const MONTHS = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"];
@@ -58,7 +56,7 @@ const dayLabel = (min) => {
 };
 
 function featureText(f, v) {
-  return f.kind === "pct" ? `%${fmt(v * 100, 0)}` : fmt(v, f.digits);
+  return fmt(v, f.digits);
 }
 
 function cssVar(name) {
@@ -441,7 +439,8 @@ async function initSandbox() {
     b.type = "button";
     b.className = "button button--secondary";
     b.dataset.profile = p.profile_id;
-    b.textContent = p.label.split(" ")[0]; // "Düşük kullanım" → "Düşük"
+    b.textContent = p.short;
+    b.title = p.label;
     b.addEventListener("click", () => guarded(() => selectProfile(p.profile_id)));
     seg.append(b);
   }

@@ -8,7 +8,6 @@ import joblib
 import numpy as np
 
 import config
-from app.scoring import APP_INDEX
 
 ARTIFACTS = Path(__file__).resolve().parent.parent / "artifacts"
 
@@ -21,7 +20,6 @@ class Window:
         self.start = np.array([r[0] / 60 for r in rows], dtype=float)
         self.end = np.array([r[1] / 60 for r in rows], dtype=float)
         self.names = [r[2] for r in rows]
-        self.app = np.array([APP_INDEX[n] for n in self.names], dtype=int)
         self.social = np.array([config.APP_CATEGORY[n] == "social_video" for n in self.names], dtype=bool)
 
 

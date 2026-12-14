@@ -40,10 +40,9 @@ def user_anchors(start: np.ndarray, end: np.ndarray) -> np.ndarray:
 
 
 def build_windows(interactions: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
-    """Bütün kullanıcılar için pencere × 6 özellik tablosu ve özet sayıları üretir."""
+    """Bütün kullanıcılar için pencere × özellik tablosu ve özet sayıları üretir."""
     train_users, test_users = split_users(interactions["user_id"])
     test_set = set(test_users.tolist())
-    app_codes = interactions["app_name"].astype("category").cat.codes.to_numpy()
     social = (interactions["category"] == "social_video").to_numpy()
     start_all, end_all = to_minutes(interactions["start"]), to_minutes(interactions["end"])
     rng = np.random.default_rng(config.SEED)
@@ -63,7 +62,7 @@ def build_windows(interactions: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
             anchors = np.sort(rng.choice(anchors, config.MAX_ANCHORS_PER_USER, replace=False))
         tic = time.perf_counter()
         for t in anchors:
-            rows.append((user_id, "test" if is_test else "train", t, *compute_features(start, end, app_codes[order], social[order], t)))
+            rows.append((user_id, "test" if is_test else "train", t, *compute_features(start, end, social[order], t)))
         elapsed += time.perf_counter() - tic
         n_calls += anchors.size
 

@@ -25,15 +25,15 @@ def display(app: str | None) -> str | None:
     return TO_DISPLAY.get(app, app) if app else None
 
 
-def score(start, end, app, social, names, t: float, warmup: bool) -> ScoreResponse:
-    """t anındaki skor, 6 özellik ve devam eden uygulamanın What-If eğrisi."""
+def score(start, end, social, names, t: float, warmup: bool) -> ScoreResponse:
+    """t anındaki skor, 4 özellik ve devam eden uygulamanın What-If eğrisi."""
     keep = np.flatnonzero(start < t)  # t'den sonra başlayanlar henüz yaşanmadı
-    start, end, app, social = start[keep], np.minimum(end[keep], t), app[keep], social[keep]
+    start, end, social = start[keep], np.minimum(end[keep], t), social[keep]
     current = names[keep[-1]] if keep.size else None
     if current:
-        X = whatif_features(start, end, app, social, t, current)
+        X = whatif_features(start, end, social, t, current)
     else:  # hiç kullanım yok: eğri sabit kalır
-        X = np.repeat(compute_features(start, end, app, social, t)[None, :], len(WHATIF_STEPS), axis=0)
+        X = np.repeat(compute_features(start, end, social, t)[None, :], len(WHATIF_STEPS), axis=0)
     risk, ood = predict_risk(artifacts.load()["model"], X)
     return ScoreResponse(
         time=iso(t),
@@ -104,14 +104,15 @@ def live_score(user_id: int, t: str) -> ScoreResponse:
         raise HTTPException(422, f"Zaman, oynatılan günün içinde olmalı: {iso(lo)} – {iso(hi)}.")
     w = user["window"]
     warmup = t_min - config.WINDOW_HOURS * 60 < user["first_record"] / 60
-    return score(w.start, w.end, w.app, w.social, w.names, t_min, warmup)
+    return score(w.start, w.end, w.social, w.names, t_min, warmup)
 
 
 @router.get("/sandbox/profiles")
 def sandbox_profiles() -> list[dict]:
     data = artifacts.load()
     profiles = [
-        {"profile_id": p["profile_id"], "label": p["label"], "kind": "profile", "risk": p["risk"], "time": iso(p["anchor"] / 60)}
+        {"profile_id": p["profile_id"], "label": p["label"], "short": p["short"], "kind": "profile", "risk": p["risk"],
+         "time": iso(p["anchor"] / 60)}
         for p in data["profiles"].values()
     ]
     users = [
@@ -145,7 +146,7 @@ def sandbox_score(request: SandboxRequest) -> ScoreResponse:
             names.append(config.SANDBOX_APPS[step.app])
         cursor += step.minutes
     w = artifacts.Window([[s * 60, e * 60, n] for s, e, n in zip(starts, ends, names)])
-    return score(w.start, w.end, w.app, w.social, w.names, cursor, warmup=False)
+    return score(w.start, w.end, w.social, w.names, cursor, warmup=False)
 
 
 @router.get("/model/summary")

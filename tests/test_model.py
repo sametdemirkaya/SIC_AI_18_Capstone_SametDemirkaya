@@ -36,11 +36,14 @@ def test_versions_match_server_pins():
     assert meta["versions"]["numpy"] == pins["numpy"] == np.__version__
 
 
-def test_chosen_k_is_bic_minimum(summary, model):
-    bic = {int(k): v for k, v in summary["bic"].items()}
-    if summary["stability"]["attempts"][0]["covariance"] == "full" and len(summary["stability"]["attempts"]) == 1:
-        assert summary["k"] == min(bic, key=bic.get)
-    assert model["gmm"].n_components == summary["k"]
+def test_chosen_candidate_is_bic_minimum_among_passing(summary, model):
+    """K-79: davranış testlerini geçen adaylar arasında BIC en düşük olan (kararlılık ilk denemede geçtiyse)."""
+    passing = [c for c in summary["candidates"] if not c["failed"]]
+    best = min(passing, key=lambda c: c["bic"])
+    if len(summary["stability"]["attempts"]) == 1:
+        assert (summary["covariance"], summary["k"]) == (best["covariance"], best["k"])
+    assert model["gmm"].n_components == summary["k"] and model["gmm"].covariance_type == summary["covariance"]
+    assert model["temperature"] == summary["temperature"] == 2.0
 
 
 def test_high_component_has_largest_risk_index(summary, model):
@@ -67,7 +70,7 @@ def test_risk_is_bounded_and_orders_profiles(summary, model):
 def test_ood_flag(summary, model):
     typical = [summary["overall_raw_means"][f] for f in FEATURES]
     extreme = typical.copy()
-    extreme[FEATURES.index("switch_rate")] = 1000.0
+    extreme[FEATURES.index("mean_session_min")] = 1000.0
     _, ood = predict_risk(model, np.array([typical, extreme]))
     assert ood.tolist() == [False, True]
 

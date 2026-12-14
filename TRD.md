@@ -1,7 +1,7 @@
 # TRD — Teknik Gereksinimler
 
 > Nasıl yapılacak? `INTENT.md` (ne ve neden) ile `DESIGN.md` (arayüz ve deneyim) kararlarının teknik karşılığı. Çelişkide teknik ayrıntıda **TRD.md** kazanır; kapsamda INTENT, arayüzde DESIGN kazanır (CLAUDE.md → Çelişki sırası).
-> Durum: **ONAYLANDI v1.0** · Kaynak: INTENT v1.0, DESIGN v1.0, CLAUDE v1.0, MEMORY v1.0
+> Durum: **ONAYLANDI v1.1** (v1.1: Faz 7B model revizyonu — 4 dakika tabanlı özellik, davranış testli seçim, sıcaklıklı skor, kullanım miktarına göre profiller; K-78–K-81) · Kaynak: INTENT v1.1, DESIGN v1.4, CLAUDE v1.2, MEMORY v1.0
 
 ## 1. Sistem Mimarisi
 
@@ -52,14 +52,13 @@ Dockerfile · .dockerignore · requirements.txt (sunucu) · requirements-dev.txt
 
 | Ad | Tanım | Birim |
 |---|---|---|
-| `night_ratio` | 00:00–06:00 (yerel saat) arasındaki kullanım dakikası / penceredeki toplam kullanım dakikası | 0–1 |
-| `switch_rate` | Uygulama değişimi sayısı / aktif kullanım saati | adet/sa |
-| `mean_session_min` | Penceredeki oturumların ortalama süresi | dk |
-| `last_hour_min` | `[t − 60 dk, t)` aralığındaki kullanım dakikası | 0–60 dk |
-| `social_video_ratio` | `social_video` kategorisindeki dakikalar / toplam dakika (K-16) | 0–1 |
 | `total_min_24h` | Penceredeki toplam kullanım dakikası. "Güvenli ekran süresi" kavramıyla doğrudan bağlantılı | dk |
+| `social_video_min` | `social_video` kategorisindeki kullanım dakikası (K-16) | dk |
+| `night_min` | 00:00–06:00 (yerel saat) arasındaki kullanım dakikası | dk |
+| `mean_session_min` | Penceredeki oturumların ortalama süresi | dk |
 
-- Pencerede hiç kullanım yoksa oranlar 0 sayılır.
+- **Dakika, oran değil (K-78):** Eklenen kullanım diğer özellikleri seyreltmez (oranda, ör. gece oranı, her yeni dakika değeri düşürüyordu) ve kesintisiz kullanımda toplam azalmaz. Oranlar ve son 1 saatlik aktivite, birkaç dakikalık kullanımla skoru keskin sıçratıyordu; Faz 7B'de modelden çıkarıldı.
+- Pencerede hiç kullanım yoksa bütün özellikler 0'dır.
 - Pencerenin kenarına taşan etkileşimlerin yalnızca pencere içinde kalan kısmı sayılır.
 
 **Sızıntı önlemleri:**
@@ -71,23 +70,31 @@ Dockerfile · .dockerignore · requirements.txt (sunucu) · requirements-dev.txt
 
 **Ön işleme:** Özellikler Yeo-Johnson dönüşümünden geçer ve standartlaştırılır (`standardize=True`). Ardından eğitim dağılımının %1 ve %99 yüzdelik değerlerine kırpılır. Kırpılan bir özellik varsa yanıtta `ood=true` döner ve arayüzde "dağılım dışı" uyarısı gösterilir.
 
-**GMM eğitimi ve BIC:**
-- `GaussianMixture(covariance_type="full", n_init=5, random_state=42)` kullanılır.
-- K = 2 … 8 denenir; **BIC'i en düşük K** seçilir. Bütün K değerleri için BIC, Model sekmesine gönderilir.
+**GMM eğitimi ve seçim (K-79):**
+- Adaylar: `GaussianMixture(covariance_type ∈ {"full", "diag"}, K = 2 … 8, n_init=5, random_state=42)`.
+- Her aday önce **davranış testlerinden** geçer (aşağıda). Testler yalnızca **eğitim kullanıcılarının** pencerelerinde çalışır: kullanıcı başına en fazla 4 rastgele çapa (`random_state=42`).
+- Testleri geçen adaylar arasında **BIC'i en düşük** olan seçilir. Seçilen kovaryans türünün bütün K değerleri için BIC, Model sekmesine gönderilir.
+- Hiçbir aday geçmezse eğitim durur ve adayların sonuçları kullanıcıya sunulur.
+
+**Davranış testleri** (her çapada devam eden uygulama YouTube ve WhatsApp için 49 noktalı What-If eğrisi; eşik %70):
+1. **Hafif gün** (toplam < 60 dk): +15 dk YouTube riski ortalama ≤ 5 puan, +60 dk ≤ 15 puan artırır.
+2. **Geri düşüş:** YouTube eğrilerinin hiçbirinde risk, önceki en yüksek değerinin 5 puandan fazla altına inmez. WhatsApp'ta bu, eğrilerin ≤ %10'unda olabilir (K-80).
+3. **Uygulama farkı:** 120. dakikada YouTube riski WhatsApp'tan ortalama ≥ 10 puan yüksektir.
+4. **Gün yoğunluğu:** Sıradan günlerin (120–240 dk) ≥ %90'ı başlangıçta %70'in altındadır. Yoğun günlerde (> 360 dk) 2 saat YouTube sonrası ortalama risk ≥ %70'tir. 5 dakikalık adımdaki en büyük sıçramanın %95'lik dilimi ≤ 15 puandır.
 
 **Yüksek risk bileşeni:**
 - Her bileşenin ortalaması (standart ölçekte) alınır.
-- Bileşenin **risk indeksi** = 6 özelliğin z-ortalamalarının ortalaması.
+- Bileşenin **risk indeksi** = 4 özelliğin z-ortalamalarının ortalaması.
 - İndeksi en yüksek bileşen "yüksek risk" sayılır.
 - Gerekçe metni ve bileşen profilleri (ham birimde ortalamalar ve pencere payı) `model_summary.json` dosyasına yazılır.
 
-**Risk skoru:** `risk = 100 × predict_proba(x)[high]`, 0–100 arası.
+**Risk skoru (K-79):** Olasılıklar sıcaklıkla yumuşatılır: `p_k ∝ predict_proba(x)_k^(1/T)`, `T = 2`. `risk = 100 × p_high`, 0–100 arası. Yumuşatma bileşen sırasını değiştirmez; yalnızca sınırdaki geçişi dakikalar yerine onlarca dakikaya yayar.
 
 **Kararlılık (≥ %80):**
 - Seçilen K ile 5 seed (0–4) için model yeniden eğitilir ve her modelde yüksek risk bileşeni aynı kuralla bulunur.
-- Eğitim pencerelerinde "yüksek risk" kümesi, `proba ≥ 0,5` koşulunu sağlayan pencerelerdir.
+- Eğitim pencerelerinde "yüksek risk" kümesi, yumuşatılmış `p_high ≥ 0,5` koşulunu sağlayan pencerelerdir.
 - Kararlılık skoru: 5 seed'in 10 çifti için hesaplanan **Jaccard benzerliğinin** (|A ∩ B| / |A ∪ B|) ortalaması. Bu ölçüt iki yönlü uyumsuzluğu da cezalandırır.
-- Sonuç Model sekmesinde gösterilir. **< 0,80 çıkarsa** önce `covariance_type="diag"` denenir, sonra K bir azaltılır. Bu deneme MEMORY'ye yazılır.
+- Sonuç Model sekmesinde gösterilir. **< 0,80 çıkarsa** davranış testlerini geçen bir sonraki aday (BIC sırasıyla) denenir. Bu deneme MEMORY'ye yazılır.
 
 **What-If ve güvenli süre:**
 1. Girdiler: `t` anındaki pencere etkileşimleri, **devam eden uygulama** ve eşik `θ`.
@@ -103,11 +110,12 @@ Dockerfile · .dockerignore · requirements.txt (sunucu) · requirements-dev.txt
 - **Canlı Akış:** Her test kullanıcısının **replay günü** belirlenir: veri süresi ≥ 48 sa ise ikinci 24 saat (pencere dolu olur), değilse ilk 24 saat (ısınma rozetiyle). Uygunluk şartı: veri süresi ≥ 24 sa. `live/<user_id>.json` dosyasında şunlar saklanır:
   - replay gününün ve ondan önceki 24 saatin etkileşimleri (başlangıç, bitiş, uygulama)
   - 10 dakikalık adımlarla önceden hesaplanmış risk zaman çizelgesi
-- **Sandbox profilleri:** Test pencereleri arasından **gerçek** pencereler seçilir:
-  - Düşük: risk < 30
-  - Orta: risk 45–65
-  - Yüksek: risk ≥ 75
-  - Her aralıktan medyana en yakın pencere alınır. Etkileşimleri `profiles.json` dosyasına yazılır. Bir test kullanıcısı da replay gününün sonundaki penceresiyle profil olarak seçilebilir.
+- **Sandbox profilleri (K-81):** Test pencereleri arasından, **kullanım miktarına** (son 24 saatteki toplam) göre 4 **gerçek** pencere seçilir:
+  - Düşük kullanım: < 60 dk
+  - Orta kullanım: 120–240 dk
+  - Yoğun kullanım, sosyal medya az: > 360 dk ve sosyal medya + video < 30 dk
+  - Yoğun kullanım, sosyal medya ağırlıklı: > 360 dk ve sosyal medya + video > 200 dk
+  - Her gruptan, 4 özelliğin medyanına (modelin standart ölçeğinde) en yakın pencere alınır. Başlangıç riski ne çıkarsa o gösterilir. Yoğun günler ikiye ayrılır, çünkü yaklaşık yarısında sosyal medya yok (risk ≈ %0), yarısında ağırlıklı (risk ≈ %95). Etkileşimleri `profiles.json` dosyasına yazılır. Bir test kullanıcısı da replay gününün sonundaki penceresiyle profil olarak seçilebilir.
 
 ## 4. API Tasarımı
 
@@ -123,7 +131,7 @@ Dockerfile · .dockerignore · requirements.txt (sunucu) · requirements-dev.txt
 | `GET /api/live/users` | Canlı Akış | — | Test kullanıcıları: `user_id`, replay günü, `warmup` bayrağı, olay sayısı |
 | `GET /api/live/{user_id}` | Canlı Akış | — | Replay günü etkileşimleri (olay akışı için) ve 10 dakikalık risk zaman çizelgesi |
 | `GET /api/live/{user_id}/score?t=<ISO>` | Canlı Akış | Zaman | **Skor yanıtı** |
-| `GET /api/sandbox/profiles` | Sandbox | — | Düşük, Orta ve Yüksek profiller (+ test kullanıcıları): kimlik, etiket, başlangıç riski |
+| `GET /api/sandbox/profiles` | Sandbox | — | 4 hazır profil (+ test kullanıcıları): kimlik, etiket, kısa ad, başlangıç riski |
 | `POST /api/sandbox/score` | Sandbox | `{"profile_id", "steps":[{"app":"YouTube","minutes":15}, …]}` | **Skor yanıtı**. Simüle saat, profilin bitişi + Σ dakika olarak hesaplanır |
 | `GET /api/model/summary` | Model | — | Her K için BIC, seçilen K, bileşen profilleri, yüksek risk bileşeni ve gerekçesi, kararlılık skoru, veri özeti |
 
@@ -132,15 +140,15 @@ Dockerfile · .dockerignore · requirements.txt (sunucu) · requirements-dev.txt
 ```json
 {
   "time": "2018-01-17T21:40:00", "risk": 63.4,
-  "features": {"night_ratio": 0.12, "switch_rate": 9.1, "mean_session_min": 6.4,
-               "last_hour_min": 38.0, "social_video_ratio": 0.71, "total_min_24h": 312.0},
+  "features": {"total_min_24h": 312.0, "social_video_min": 221.5,
+               "night_min": 37.4, "mean_session_min": 6.4},
   "whatif": {"step_min": 5, "curve": [63.4, 65.0, 67.8, 70.6, ...]},
   "warmup": false, "ood": false, "current_app": "Instagram"
 }
 ```
 
 - Renk bandı ve güvenli süre, yanıttaki eğri ve eşikten **tarayıcıda** hesaplanır. Böylece eşik değişince sunucuya istek gitmez.
-- `features` alanında **6 özellik** bulunur.
+- `features` alanında **4 özellik** bulunur.
 
 ## 5. Paketleme ve Canlıya Alma
 
@@ -173,9 +181,10 @@ Dockerfile · .dockerignore · requirements.txt (sunucu) · requirements-dev.txt
 |---|---|
 | `test_split.py` | Eğitim ve test kullanıcı kümeleri **kesişmez**. `meta.json` içindeki eğitim kullanıcıları, dönüştürücü ve GMM'nin eğitildiği pencerelerin kullanıcılarıyla birebir aynıdır (**0 sızıntı**) |
 | `test_load.py` (slow) | Tar ve gz okuması: 3.658.589 satır, 292 kullanıcı, ilk satır `0 · 1 · 2018-01-16 06:01:05 · Minesweeper…`; Broken olayları atılır |
-| `test_features.py` | Elle kurulmuş etkileşimlerle her özellik beklenen değeri verir. Pencere kenarındaki kırpma, gece aralığı, boş pencere (0) ve 60 dk kırpma doğru çalışır |
+| `test_features.py` | Elle kurulmuş etkileşimlerle her özellik beklenen değeri verir. Pencere kenarındaki kırpma, gece aralığı, boş pencere (0) ve 60 dk kırpma doğru çalışır; eklenen kullanım diğer özellikleri seyreltmez; What-If boyunca toplam azalmaz |
 | `test_whatif.py` | `risk(0) ≥ θ` ise 0; ilk eşik geçişi doğru `m`; hiç ulaşılmazsa `null`; eşik değişince sonuç tutarlı; sosyal medya/video uygulaması riski WhatsApp ve Chrome'dan **daha hızlı** artırır (K-16) |
-| `test_model.py` | Risk 0–100 aralığında; seçilen K, BIC minimumu; kararlılık ≥ 0,80; artefaktlar yüklenebiliyor |
+| `test_model.py` | Risk 0–100 aralığında; seçilen aday, davranış testlerini geçenler arasında BIC minimumu; kararlılık ≥ 0,80; artefaktlar yüklenebiliyor |
+| `test_sandbox_behavior.py` | §3'teki 4 davranış testi, **test kullanıcılarının** replay günlerinde (saatlik çapalar) geçer; hazır profiller kullanım aralıklarına düşer |
 | `test_api.py` | Tüm uç noktalar `TestClient` ile 200 döner ve şemaya uyar; geçersiz kullanıcı veya uygulama için Türkçe 404/422 döner; skor uç noktaları yerelde < 500 ms |
 
 **Bitti tanımı (CLAUDE.md):**

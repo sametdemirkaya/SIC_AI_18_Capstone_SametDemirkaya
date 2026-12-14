@@ -1,7 +1,7 @@
 # INTENT — Dijital Bağımlılık Risk Tahmini ve Güvenli Ekran Süresi Bütçesi
 
 > Niyet sözleşmesi. Plan ve koddan önce yazılır; tüm tasarım ve görev kararları buna referans verir.
-> Durum: **ONAYLANDI v1.0**
+> Durum: **ONAYLANDI v1.1** (v1.1: model seçimi Sandbox davranış testleriyle sınırlandı, Faz 7B, K-78–K-81)
 
 ## Bağlam
 
@@ -28,7 +28,7 @@ Kullanıcının uygulama kullanım akışından **her an**, yüksek riskli kulla
 4. Canlı Akış Simülatörü, eğitimde görülmemiş bir test kullanıcısının **24 saatlik** gerçek logunu oynatıp skoru ve güvenli süreyi anlık göstermeli.
 5. Etkileşimli Sandbox'ta kullanıcı önce bir **başlangıç profili** seçmeli (hazır düşük/orta/yüksek kullanım profili ya da bir test kullanıcısı). Ardından **6 uygulamaya** (YouTube, Instagram, Facebook, Twitter, WhatsApp, Chrome; hepsi LSApp'te var) tıklamalar ve zaman hızlandırma bu profilin 24 saatlik penceresine eklenmeli; her tıklamada skor güncellenmeli.
 6. Model doğrulaması üç parçalı olmalı:
-   - **BIC:** Bileşen sayısı BIC ile seçilmeli.
+   - **BIC:** Bileşen sayısı BIC ile seçilmeli. BIC, Sandbox davranış testlerini (TRD §3) eğitim kullanıcılarında geçen adaylar arasında uygulanır.
    - **Yorumlanabilirlik:** "Yüksek riskli" bileşen, özellik ortalamalarıyla gerekçelendirilerek raporlanmalı.
    - **Kararlılık:** 5 farklı başlangıç tohumunda (seed) yüksek riskli bileşen aynı kullanıcı-pencere örneklerinin en az %80'ini yakalamalı.
 7. API'de tek bir tahmin ve What-If hesabı bulut sunucusunda **< 500 ms** içinde dönmeli.
@@ -48,9 +48,10 @@ Kullanıcının uygulama kullanım akışından **her an**, yüksek riskli kulla
 
 | Risk | Azaltma planı |
 |---|---|
-| Etiket yok, bu yüzden "yüksek risk" bileşeni öznel yorumlanabilir | Bileşen profillerini (gece kullanım oranı, uygulama değiştirme sıklığı, oturum süresi) raporlamak; literatürle eşleştirmek; farklı başlangıç tohumlarında (seed) kararlılığı kontrol etmek |
+| Etiket yok, bu yüzden "yüksek risk" bileşeni öznel yorumlanabilir | Bileşen profillerini (toplam kullanım, sosyal medya + video süresi, gece kullanımı, oturum süresi) raporlamak; literatürle eşleştirmek; farklı başlangıç tohumlarında (seed) kararlılığı kontrol etmek |
 | Kayıt süreleri çok farklı (medyan 4,8 gün; 32 kullanıcıda < 1 gün) | Test kullanıcısı için en az 24 saatlik veri şartı koymak; pencere dolmadan üretilen skoru "ısınma" olarak işaretlemek |
 | Saat dilimi belirsiz (gece 00–03 yoğun, sabah 09 en düşük) | Veri keşfinde (EDA) zaman damgalarının UTC olup olmadığını doğrulamak; gece kullanım özelliğini buna göre tanımlamak |
+| Skor birkaç dakikalık kullanımla keskin sıçrayabilir (Faz 7B'de görüldü) | Dakika tabanlı özellikler, olasılık yumuşatma ve otomatik Sandbox davranış testleri (TRD §3, §6) |
 | What-If eğrisi monoton olmayabilir | Eşiğin **ilk** aşıldığı dakikayı raporlamak; monotonluğu test etmek |
 | Sandbox senaryoları veri dağılımının dışına çıkabilir | Özellikleri eğitim aralığına kırpmak; dağılım dışı durumda arayüzde uyarı göstermek |
 | Gürültülü ham veri (aynı saniyede açılıp kapanma, Broken olayları, gz içinde tar) | Notebook'taki etkileşim birleştirme mantığını kullanmak; ayrıştırmayı test etmek |

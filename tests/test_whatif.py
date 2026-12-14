@@ -5,7 +5,7 @@ import pytest
 
 import config
 from app import artifacts
-from app.scoring import WHATIF_STEPS, compute_features, predict_risk, safe_minutes, whatif_features
+from app.scoring import FEATURES, WHATIF_STEPS, compute_features, predict_risk, safe_minutes, whatif_features
 
 
 def test_safe_minutes_rules():
@@ -30,12 +30,22 @@ def test_curve_has_49_points_and_starts_at_current_score(data):
     user = next(iter(data["live"].values()))
     w, t = user["window"], user["day_end"] / 60
     keep = w.start < t
-    s, e, a, so = w.start[keep], np.minimum(w.end[keep], t), w.app[keep], w.social[keep]
-    X = whatif_features(s, e, a, so, t, "YouTube")
-    assert X.shape == (len(WHATIF_STEPS), 6) and len(WHATIF_STEPS) == 49
-    assert np.allclose(X[0], compute_features(s, e, a, so, t))
+    s, e, so = w.start[keep], np.minimum(w.end[keep], t), w.social[keep]
+    X = whatif_features(s, e, so, t, "YouTube")
+    assert X.shape == (len(WHATIF_STEPS), len(FEATURES)) and len(WHATIF_STEPS) == 49
+    assert np.allclose(X[0], compute_features(s, e, so, t))
     risk, _ = predict_risk(data["model"], X)
     assert ((risk >= 0) & (risk <= 100)).all()
+
+
+def test_total_never_decreases_while_usage_continues(data):
+    # K-78: pencere kaysa da düşen eski kullanım ≤ eklenen kullanım; toplam azalmaz
+    total = FEATURES.index("total_min_24h")
+    for user in data["live"].values():
+        w, t = user["window"], user["day_end"] / 60
+        keep = w.start < t
+        X = whatif_features(w.start[keep], np.minimum(w.end[keep], t), w.social[keep], t, "WhatsApp Messenger")
+        assert (np.diff(X[:, total]) >= -1e-9).all(), user["user_id"]
 
 
 def mean_curves(data, apps):
@@ -44,9 +54,9 @@ def mean_curves(data, apps):
     for user in data["live"].values():
         w, t = user["window"], user["day_end"] / 60
         keep = w.start < t
-        s, e, a, so = w.start[keep], np.minimum(w.end[keep], t), w.app[keep], w.social[keep]
+        s, e, so = w.start[keep], np.minimum(w.end[keep], t), w.social[keep]
         for app in apps:
-            risk, _ = predict_risk(data["model"], whatif_features(s, e, a, so, t, config.SANDBOX_APPS[app]))
+            risk, _ = predict_risk(data["model"], whatif_features(s, e, so, t, config.SANDBOX_APPS[app]))
             curves[app].append(risk)
     return {app: np.mean(c, axis=0) for app, c in curves.items()}
 

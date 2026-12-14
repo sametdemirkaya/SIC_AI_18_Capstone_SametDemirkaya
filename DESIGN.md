@@ -136,7 +136,7 @@ components:
 # DESIGN — Dijital Risk Paneli
 
 > Ürünün tasarım sözleşmesi. Önce neden, sonra ne. Her karar gerekçesiyle buraya işlenir. CLAUDE.md ile çelişirse **DESIGN.md kazanır**.
-> Kaynak: INTENT.md v1.0 · Format: Google Labs `design.md` (alpha) · Durum: **ONAYLANDI v1.3** (v1.1: özellik kartları 5 → 6, bkz. MEMORY K-34; v1.2: linter yerine elle kontrast kontrolü, K-47; v1.3: alt bilgi metni ve sıçrama açıklaması, K-71, K-72)
+> Kaynak: INTENT.md v1.0 · Format: Google Labs `design.md` (alpha) · Durum: **ONAYLANDI v1.3** (v1.1: özellik kartları 5 → 6, bkz. MEMORY K-34; v1.2: linter yerine elle kontrast kontrolü, K-47; v1.3: alt bilgi metni ve sıçrama açıklaması, K-71, K-72; v1.4: 4 özellik kartı ve kullanım miktarına göre profiller, K-78, K-81)
 
 ## Problem
 
@@ -161,27 +161,27 @@ Tek sayfalık, **Türkçe** web arayüzü. Üst çubukta sekmeler ve **risk eşi
    - Büyük **güvenli süre** ("Eşiğe 42 dk")
    - 24 saatlik **risk zaman çizelgesi** (eşik yatay çizgi olarak gösterilir)
    - Son 10 olaylık **olay akışı** (saat · uygulama · süre)
-   - 6 **özellik kartı** (2×3 ızgara): gece kullanım oranı, uygulama değiştirme sıklığı, ortalama oturum süresi, son 1 saatlik aktivite, **sosyal medya + video oranı**, **son 24 saatte toplam kullanım**
+   - 4 **özellik kartı** (2×2 ızgara): **son 24 saatte toplam kullanım**, **sosyal medya + video süresi**, gece kullanımı, ortalama oturum süresi. Kartlar yalnızca skoru belirleyen özellikleri gösterir (K-78)
 4. **Durdur** ve **Sıfırla** düğmeleri bulunur.
 
 **Akış B — Etkileşimli Sandbox**
-1. Kullanıcı bir **başlangıç profili** seçer: Düşük, Orta, Yüksek kullanım ya da bir test kullanıcısı.
-   - Hazır profiller **sentetik değil**: test setinden, ilgili risk aralığına düşen **gerçek 24 saatlik pencerelerdir**.
+1. Kullanıcı bir **başlangıç profili** seçer: Düşük, Orta, Yoğun · az sosyal, Yoğun · sosyal (2×2 düğme) ya da bir test kullanıcısı.
+   - Hazır profiller **sentetik değil**: test setinden, ilgili **kullanım miktarına** düşen **gerçek 24 saatlik pencerelerdir** (Düşük < 60 dk, Orta 120–240 dk, iki yoğun profil > 360 dk: sosyal medya < 30 dk ve > 200 dk; K-81). Aynı yoğunlukta iki gün, uygulama türünün etkisini gösterir.
    - Profilin penceresi yüklenir ve skor anında görünür.
 2. Ekranın ortasında bir **telefon çerçevesi** vardır. İçinde 6 uygulama ikonu bulunur: YouTube, Instagram, Facebook, Twitter, WhatsApp, Chrome. Çerçevenin durum çubuğunda simüle edilen saat görünür.
 3. İkona dokununca uygulama "açık" duruma geçer.
    - Zaman **+5 dk / +15 dk / +1 sa** düğmeleriyle ilerletilir. Her basış tek bir API çağrısıdır.
    - Her adım, açık uygulamanın kullanımı olarak pencereye eklenir ve skor güncellenir.
-4. **Uygulamalar riski farklı etkiler.** Model, "sosyal medya + video oranı" özelliğini içerir.
+4. **Uygulamalar riski farklı etkiler.** Model, "sosyal medya + video süresi" özelliğini içerir. Fark uzun kullanımda (≥ 1 sa) belirginleşir; birkaç dakika skoru az değiştirir.
    - **Sosyal medya / video:** YouTube, Instagram, Facebook, Twitter. Risk daha hızlı artar.
-   - **Diğer:** WhatsApp (mesajlaşma) ve Chrome (tarayıcı). Risk daha yavaş artar.
+   - **Diğer:** WhatsApp (mesajlaşma) ve Chrome (tarayıcı). Risk daha yavaş artar; yoğun mesajlaşma pencereyi sosyal medya örüntüsünden uzaklaştırdığı için bazen düşebilir (K-80).
    - Her ikonun altında küçük bir kategori etiketi bulunur.
 5. Yan panelde öğeler: risk yüzdesi, güvenli süre ve "şu uygulamayı kullanmaya devam edersen" **What-If eğrisi** (dakika → risk).
 6. **Uygulamayı kapat** ve **Profili sıfırla** düğmeleri bulunur.
 
 **Akış C — Model (statik açıklama sekmesi)**
 1. **BIC grafiği:** Bileşen sayısına göre BIC değeri; seçilen K vurgulanır.
-2. **Küme profilleri tablosu:** Her bileşen için 6 özelliğin ortalaması ve kullanıcı-pencere oranı. "Yüksek risk" bileşeni kırmızı rozetle işaretlenir.
+2. **Küme profilleri tablosu:** Her bileşen için 4 özelliğin ortalaması ve kullanıcı-pencere oranı. Altında seçim kuralı tek satırla yazar: davranış testlerini geçen adaylar arasında BIC. "Yüksek risk" bileşeni kırmızı rozetle işaretlenir.
 3. **Gerekçe metni:** Bu bileşenin neden "yüksek risk" sayıldığı, 2–3 cümle.
 4. **Kararlılık sonucu:** 5 seed'de yüksek risk bileşeninin örtüşme oranı (hedef ≥ %80).
 5. **Veri özeti:** Toplam kullanıcı, eğitim/test kullanıcı sayıları, kullanılan pencere sayısı.
@@ -269,7 +269,7 @@ Kartlar `md` (12px), telefon çerçevesi `lg` (20px), sekmeler ve rozetler `full
 - **Telefon çerçevesi** (`phone-frame` ve `app-icon`): 2×3 ikon ızgarası, durum çubuğunda simüle saat. Her ikonun altında kategori etiketi bulunur. Açık uygulama yeşil çerçeveyle işaretlenir.
 - **Kontroller:** `button-primary` (Oynat, uygulama aç), `button-secondary` (Durdur, Sıfırla, +dk), `tab-active` / `tab-inactive`.
 - **Uyarı şeridi** (`banner-warning`): Isınma ve dağılım dışı durumları için.
-- **Sıçrama açıklaması** (`card-caption`): Risk iki skor arasında 20 puan veya daha fazla değişirse risk kartının altında gri bir satır yazar: "22:15: risk %56 → %93. Son 1 saatlik aktivite: 9 → 20 dk." Değişen özellik kartlarında ▲/▼ görünür. Satır bir sonraki sıçramaya veya sıfırlamaya kadar kalır.
+- **Sıçrama açıklaması** (`card-caption`): Risk iki skor arasında 20 puan veya daha fazla değişirse risk kartının altında gri bir satır yazar: "22:15: risk %41 → %63. Sosyal medya + video: 152 → 212 dk." Değişen özellik kartlarında ▲/▼ görünür. Satır bir sonraki sıçramaya veya sıfırlamaya kadar kalır.
 
 ## Do's and Don'ts
 

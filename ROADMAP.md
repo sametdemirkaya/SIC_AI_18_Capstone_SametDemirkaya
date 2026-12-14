@@ -1,7 +1,7 @@
 # ROADMAP — Yol Haritası
 
 > Ne zaman, hangi sırayla? INTENT (ne), DESIGN (nasıl görünür) ve TRD (nasıl yapılır) belgelerinin ~2 günlük uygulama planı.
-> Durum: **ONAYLANDI v1.0** · Kaynak: INTENT v1.0, DESIGN v1.2, CLAUDE v1.1, MEMORY v1.0, TRD v1.0
+> Durum: **ONAYLANDI v1.1** (v1.1: Faz 7B model revizyonu eklendi; teslim 7 gün uzadı) · Kaynak: INTENT v1.1, DESIGN v1.4, CLAUDE v1.2, MEMORY v1.0, TRD v1.1
 
 **Kurallar**
 - **8 durak:** Faz 1–8, MEMORY karnesindeki 8 durağa birebir karşılık gelir (K-30). Faz 0 hazırlık aşamasıdır.
@@ -22,6 +22,7 @@
 | **Gün 2** | 5 · What-If + API | 3 sa | Tüm uç noktalar canlıda < 500 ms |
 | Gün 2 | 6 · Arayüz: Canlı Akış + Sandbox | 5 sa | İki demo modu çalışır |
 | Gün 2 | 7 · Model sekmesi + cila | 2 sa | Üçüncü sekme, durumlar, Türkçe tarama |
+| Ek süre | 7B · Model revizyonu | 1 gün | Sandbox davranış testleri yeşil |
 | Gün 2 | 8 · Final dağıtım + teslim | 2 sa | Jüri linki, README, jüri deposu |
 
 ---
@@ -170,6 +171,22 @@ En riskli dış bağımlılık (Render ve Docker) en başta denenir. Yerelde Doc
 **Doğrulama:** Üç sekme de canlıda çalışır. DESIGN başarı ölçütlerinin hepsi karşılanır.
 
 **Git kontrol noktası:** `feat: Model sekmesi ve son rötuşlar` → onay → push.
+
+## Faz 7B — Model revizyonu: Sandbox davranışı (ek süre)
+
+Sandbox'ta 15 dk kullanım riski %1'den %96'ya çıkarıyordu: "Düşük kullanım" profili aslında 349 dk'lık bir günün sessiz anıydı ve skor, son 1 saatlik aktiviteye bağlı keskin bir geçiş gibi çalışıyordu (K-78).
+
+**Görevler**
+- [ ] Belgeler: INTENT v1.1, TRD v1.1, DESIGN v1.4, ROADMAP v1.1, MEMORY kararları.
+- [ ] 4 dakika tabanlı özellik (`app/scoring.py`), pencereler yeniden kurulur.
+- [ ] `train.py`: aday ızgarası, eğitim kullanıcılarında davranış testleri, testi geçenlerde BIC; sıcaklıklı skor.
+- [ ] `export.py`: kullanım miktarına göre profiller, canlı akış çizelgeleri.
+- [ ] `tests/test_sandbox_behavior.py`: davranış testleri test kullanıcılarında.
+- [ ] Arayüz: 4 özellik kartı, Model tablosunda 4 sütun ve seçim kuralı notu.
+
+**Doğrulama:** `pytest` yeşil; 1366×768'de üç sekme kaydırmasız; "Düşük profil + 15 dk YouTube" senaryosu tarayıcıda ve canlıda denenir.
+
+**Git kontrol noktası:** `feat: dakika tabanlı model ve Sandbox davranış testleri` → onay → push.
 
 ## Faz 8 — Final dağıtım + teslim (Gün 2 sonu)
 

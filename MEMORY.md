@@ -40,6 +40,8 @@
 | 2026-12-14 | **Faz 6 tamam:** Render'daki `app.js` commit'le aynı (sha256); canlıda oynatma, Sandbox adımı (72 ms, %56 → %93) ve yazı tipleri çalışıyor; 1366×768'de kaydırma yok | `d7b0835` |
 | 2026-12-14 | **Faz 7 kodu:** Model sekmesi (BIC grafiği ve aralık notu, kararlılık %83 ve 10 çiftin aralığı, veri özeti, 8 bileşenli profil tablosu + genel ortalama, gerekçe); gerekçe metninin son cümlesi kaldırıldı; boş olay metni düzeltildi; 44 test | `1c7bcec` |
 | 2026-12-14 | **Faz 7 tamam:** canlıda üç sekme çalışıyor (oynatma, Sandbox %56 → %93, Model %83 ve 9 tablo satırı); üçü de 1366×768'de kaydırmasız; konsolda hata yok; canlı gerekçe metninde "teşhis" yok | bu commit |
+| 2026-12-14 | **Faz 7B kodu:** 4 dakika tabanlı özellik; `pipeline/behavior.py` (davranış testleri); `train.py` aday ızgarası (14 aday) → eğitim kullanıcılarında (799 çapa) testleri geçen tek aday diag K = 8, kararlılık 0,988, T = 2; 4 profil; arayüz 4 kart, 2×2 profil düğmesi; 56 test. Test kullanıcılarında (984 çapa): hafif gün +15 dk 0,0 / +60 dk 0,1 puan, YouTube düşüşü %0, WhatsApp %7,5, 120. dk farkı 19,1, sıradan gün eşik altı %100, yoğun gün 2 sa %82, 5 dk sıçrama p95 14,1 | bu commit |
+| 2026-12-14 | **Faz 7B tarayıcıda (yerel, 1366×768):** Düşük + 15 dk YouTube → %0, "> 4 sa" (eskiden %1 → %96); Yoğun · az sosyal + 1 sa YouTube → %1 → %77, açıklama "Sosyal medya + video: 6 → 66 dk"; üç sekme kaydırmasız, konsolda hata yok | DESIGN Başarı 1 |
 | 2026-12-14 | **Türkçe tarama:** üç sekmenin görünür metni, `aria-label` ve `title` değerleri tarandı. Kalan İngilizce: Sandbox ve What-If (ürün terimi, K-76), BIC (kısaltma), uygulama adları (veri) | DESIGN Başarı 5 |
 | 2026-12-14 | **Kontrast (Model sekmesi):** yeni renk çifti yok; tablo vurgusu `on-surface` / `surface-raised` 13,58:1, rozet `on-risk` / `risk-high` 5,18:1 | DESIGN Başarı 4 |
 
@@ -89,6 +91,11 @@
 | 2026-12-14 | **Render ölçümleri:** sıcak `/api/health` ~0,10 s (Frankfurt). 18 dk boşta bekledikten sonra **soğuk başlangıç 17,4 s**; hemen ardından 0,18 s | Demodan en az 1 dk önce `/api/health` açılarak servis uyandırılır |
 | 2026-12-14 | **pytest uyarıları:** starlette TestClient için `httpx` ve anyio kullanımdan kalkma uyarıları veriyor | Kütüphane içi uyarı; testleri etkilemiyor |
 | 2026-12-14 | **127.0.0.1 sayfası:** Git Credential Manager'ın tarayıcı akışında açılan beyaz `127.0.0.1` sayfası normaldir; yetki yerel olarak teslim edilir | Kullanıcıya açıklandı |
+
+| 2026-12-14 | **Sandbox sıçraması (kullanıcı bildirdi):** Düşük profil + 15 dk YouTube → %1 → %96. Test pencerelerinde risk–son 1 saat r = 0,72, risk–toplam r = 0,49; ara değer (%45–65) pencerelerin %1,2'si. "Düşük kullanım" profili 349 dk'lık bir günün 01:00'i | K-78, K-81 |
+| 2026-12-14 | **Prototipler (59 test kullanıcısı, 984 çapa):** yumuşak beklenen puan, son 1 saatsiz 5 özellik, dakika tabanlı (C1, C2), K × kovaryans × üst bileşen ızgarası, sıcaklık. Yalnızca diag K = 8, T = 2 geri düşüş dışındaki bütün testleri geçti; düşüşün tamamı WhatsApp eğrilerinde (%7,5, en büyük 79 puan), YouTube %0 | K-79, K-80 |
+| 2026-12-14 | **Render ölçümü (16,5 dk beklemeden sonra):** ilk `/api/health` 210 ms, ilk sayfa 184 ms; 5 canlı skor 97–121 ms, 5 Sandbox skoru 106–117 ms, model özeti 107 ms. Servis uykuya geçmemiş görünüyor; soğuk başlangıç bu kez ölçülemedi (Faz 1'de 17,4 s) | INTENT kriter 7 |
+| 2026-12-14 | **Dağılım dışı (yeni model):** test pencerelerinde %8 (eski %7,1). Varsayılan Canlı Akış kullanıcısı 5, gece kullanımı 171 dk sınırını aştığı için oynatmanın %47'sinde uyarılı | Kullanıcıya soruldu (K-74 varsayılanı) |
 
 ## Karar defteri — Niye böyle?
 
@@ -171,11 +178,29 @@
 | K-75 | 2026-12-14 | **Gerekçe metninin son cümlesi kaldırıldı** ("Skor davranışsal bir göstergedir, tıbbi teşhis değildir."): `train.py` şablonundan ve `model_summary.json`'dan; model yeniden eğitilmedi. Test, dosyadaki metnin şablon çıktısıyla aynı olduğunu doğrular | Yasak kelime; alt bilgi aynı uyarıyı zaten her sekmede gösteriyor (K-72) | `pipeline/train.py`, `tests/test_model.py` |
 | K-76 | 2026-12-14 | **"Sandbox" ve "What-If" ürün terimi olarak kalır**; Türkçe tarama bunların dışındaki İngilizceyi arar | DESIGN'da tanımlı adlar; arayüzde DESIGN kazanır | DESIGN Akış B |
 | K-77 | 2026-12-14 | **Model sekmesi yerleşimi:** 12 sütunun 5'i sol (BIC, kararlılık, veri özeti), 7'si sağ (tablo, gerekçe). Tabloda bileşenler risk indeksine göre sıralı ve 1'den numaralı (dosyadaki bileşen 6 → arayüzde 7); başlıklar kısa, tam ad `title`'da. Kararlılık sayısı `headline` boyutunda (`display` yalnızca iki büyük sayı için) | 1366×768'e kaydırmasız sığması; DESIGN Typography | `web/` |
+| K-78 | 2026-12-14 | **Dakika tabanlı 4 özellik:** `total_min_24h`, `social_video_min`, `night_min`, `mean_session_min`. `switch_rate`, `last_hour_min` ve oranlar modelden çıktı; arayüz yalnızca bu 4 kartı gösterir (kullanıcı onayı) | Sandbox'ta 15 dk riski %1 → %96 çıkarıyordu: risk ~ son 1 saat (r = 0,72), 10–15 dk'da %0 → %53 yüksek risk payı. Dakika özellikleri kullanıma devam edince azalmaz | TRD §2, DESIGN Akış A |
+| K-79 | 2026-12-14 | **Seçim kuralı ve sıcaklık:** adaylar {full, diag} × K 2–8; önce eğitim kullanıcılarında Sandbox davranış testleri, geçenlerde BIC minimumu. Risk = sıcaklıklı olasılık, T = 2 (kullanıcı onayı) | Yalnızca BIC, full K = 8'i seçiyordu: eğrilerin %27'sinde geri düşüş, 25 puanlık 5 dk sıçrama. Prototipte diag K = 8, T = 2 bütün testleri geçti; Jaccard 0,988. Seçim test kullanıcılarında yapılsaydı sızıntı olurdu | INTENT kriter 6, TRD §3 |
+| K-80 | 2026-12-14 | **WhatsApp geri düşüşü kabul edilir:** "geri düşmez" testi YouTube'da kesin, WhatsApp'ta eğrilerin ≤ %10'u (kullanıcı onayı) | Mesajlaşma toplamı artırır ama sosyal medya süresini artırmaz; pencere "yoğun sosyal medya" örüntüsünden uzaklaşır (prototipte %7,5) | TRD §3, DESIGN Akış B |
+| K-81 | 2026-12-14 | **Profiller kullanım miktarına göre, 4 profil:** Düşük < 60, Orta 120–240 dk; yoğun (> 360 dk) günler ikiye: sosyal medya < 30 dk ve > 200 dk. Her gruptan 4 özelliğin medyanına en yakın gerçek test penceresi (kullanıcı onayı, iki tur) | Eski "Düşük kullanım" risk < 30'a göre seçilmişti; aslında 349 dk'lık bir günün 01:00'i. Yalnızca toplama göre seçilen "Yüksek" 467 dk ama sosyal medyası 6 dk çıktı (risk %0,7): yoğun günlerin 767'sinde sosyal < 30 dk (risk medyanı %0,2), 761'inde > 200 dk (%95,4) | TRD §3, DESIGN Akış B |
+| K-82 | 2026-12-14 | **Teslim 7 gün uzadı** (kullanıcı); Faz 8'den önce Faz 7B eklendi | Sandbox modelin ve projenin çalışabilirliğini göstermek için kritik (kullanıcı) | ROADMAP v1.1 |
+
+## Teslim kanıtı — INTENT başarı kriterleri (2026-12-14)
+
+| # | Kriter (INTENT) | Durum | Kanıt |
+|---|---|---|---|
+| 1 | Risk 0–100 sürekli, her yeni kullanımdan sonra güncellenir | ✅ | Risk = 100 × GMM olasılığı (`test_risk_is_bounded_and_orders_profiles`). API herhangi bir an için skor hesaplar; Canlı Akış her oynatma adımında (60×'te 1, 720×'te 12 simüle dk), Sandbox her adımda günceller. Not: Canlı Akış tek tek olaylarda değil, adımlarda güncellenir |
+| 2 | Güvenli süre dk olarak; eşik ayarlanabilir (vars. %70); aşıldıysa 0 | ✅ | `test_safe_minutes_rules`, `test_threshold_change_is_consistent`; kaydırıcı %50–%95, güncelleme 1,8 ms; JS = Python 265/265 (K-73) |
+| 3 | Kullanıcı bazlı %80/%20, 0 sızıntı | ✅ | 233 / 59 kullanıcı; `test_split_is_disjoint_complete_and_deterministic`, `test_meta_fit_users_are_training_users_only` |
+| 4 | Canlı Akış görülmemiş test kullanıcısının 24 saatini oynatır | ✅ | 53 test kullanıcısı (12'si ısınma rozetli); `test_live_users_and_replay_day`; canlıda oynatma kontrol edildi (Faz 6–7) |
+| 5 | Sandbox: başlangıç profili + 6 uygulama + zaman; her tıklamada skor | ✅ | Gerçek test pencerelerinden 4 profil (K-81) + 53 kullanıcı; `test_sandbox_profiles_and_score_latency`; davranış testleri test kullanıcılarında (`test_sandbox_behavior.py`, Faz 7B) |
+| 6 | BIC + yorumlanabilirlik + kararlılık ≥ %80 | ✅ | Davranış testlerini geçen adaylarda BIC minimumu: diag K = 8 (`test_chosen_candidate_is_bic_minimum_among_passing`, K-79); gerekçe metni (`test_rationale_matches_template_and_language`); kararlılık %99 (`test_stability_meets_threshold`); hepsi Model sekmesinde |
+| 7 | Tek tahmin + What-If bulutta < 500 ms | ✅ | Render (Frankfurt, sıcak): Faz 5'te canlı skor 105–128 ms, Sandbox 102–182 ms; Faz 8 ölçümü aşağıda |
+| 8 | İki mod teslimde çalışır, herkese açık link, Türkçe arayüz | ✅ | https://dijital-risk-paneli.onrender.com (kurulumsuz); üç sekme canlıda kontrol edildi; Türkçe tarama (Faz 7). Not: GitHub deposu private; kod jüri deposuyla paylaşılacak |
 
 ## Devamlılık — Kaldığımız yer
 
 **Şu an:**
-- Aşama: **Faz 7 tamam** (üç sekme canlıda; 44 test). Sıradaki: **Faz 8**.
+- Aşama: **Faz 7B kodu tamam** (yerelde; 56 test). Sıradaki: Faz 7B push + Render kontrolü, sonra **Faz 8**.
 - Kod: `app/` (main, api, schemas, artifacts, scoring), `pipeline/` (load, build_windows, train, export), `web/` (index, styles, app.js, vendor: Chart.js + yazı tipleri), `tests/` (44 test), `artifacts/` (model, live/, profiles). Yeniden üretim: `build_windows` → `train` → `export`.
 
 **Sıradaki:**
@@ -233,4 +258,5 @@
 | 5 | What-If + API (canlıda < 500 ms) | ✅ | 2026-12-14 | `4e84966` + bu commit; 39 test yeşil, Render'da skor 102–182 ms |
 | 6 | Arayüz: Canlı Akış + Sandbox | ✅ | 2026-12-14 | `34391d8` + bu commit; 43 test yeşil, canlıda kontrol edildi |
 | 7 | Model sekmesi + cila | ✅ | 2026-12-14 | `1c7bcec` + bu commit; 44 test yeşil, üç sekme canlıda kontrol edildi |
+| 7B | Model revizyonu: Sandbox davranışı (K-78–K-82) | ✅ (yerel) | 2026-12-14 | bu commit; 56 test yeşil, davranış testleri test kullanıcılarında geçti |
 | 8 | Final dağıtım + teslim (README, jüri deposu) | ⏳ | — | — |

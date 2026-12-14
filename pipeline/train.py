@@ -1,6 +1,7 @@
-"""GMM eğitimi, BIC ile K seçimi, yüksek risk bileşeni ve Jaccard kararlılığı (TRD §3).
+"""GMM eğitimi, davranış testli BIC seçimi, yüksek risk bileşeni ve Jaccard kararlılığı (TRD §3, K-79).
 
-Yalnızca eğitim kullanıcılarının pencereleriyle `fit` edilir; test pencereleri yalnızca raporlanır.
+Yalnızca eğitim kullanıcılarının pencereleriyle `fit` edilir; davranış testleri de yalnızca eğitim kullanıcılarında
+çalışır. Test pencereleri yalnızca raporlanır.
 Çıktılar: artifacts/model.joblib, meta.json, model_summary.json.
 """
 
@@ -16,24 +17,26 @@ from sklearn.mixture import GaussianMixture
 from sklearn.preprocessing import PowerTransformer
 
 import config
-from app.scoring import FEATURES, predict_risk
-from pipeline.build_windows import CACHE_PATH, split_users
-from pipeline.load import load_raw
+from app.scoring import FEATURES, predict_risk, tempered_proba
+from pipeline import behavior
+from pipeline.build_windows import CACHE_PATH, split_users, to_minutes
+from pipeline.load import load_interactions, load_raw
 
 ARTIFACTS = Path(__file__).resolve().parent.parent / "artifacts"
 K_RANGE = range(2, 9)
+COVARIANCES = ("full", "diag")
+TEMPERATURE = 2.0  # olasılık yumuşatma (K-79)
+BEHAVIOR_ANCHORS_PER_USER = 4  # davranış testi için eğitim kullanıcısı başına rastgele çapa
 STABILITY_SEEDS = range(5)
 STABILITY_MIN = 0.80
 N_INIT = 5
 
 # Gerekçe metninde özelliklerin Türkçe ifadesi: (bileşen ortalaması, genel ortalama) → metin
 PHRASES = {
-    "night_ratio": lambda c, g: f"gece kullanım oranında (%{100 * c:.0f}; genel %{100 * g:.0f})",
-    "switch_rate": lambda c, g: f"uygulama değiştirme sıklığında (saatte {c:.0f}; genel {g:.0f})",
-    "mean_session_min": lambda c, g: f"ortalama oturum süresinde ({c:.0f} dk; genel {g:.0f} dk)",
-    "last_hour_min": lambda c, g: f"son 1 saatlik aktivitede (ortalama {c:.0f} dk; genel {g:.0f} dk)",
-    "social_video_ratio": lambda c, g: f"sosyal medya + video oranında (%{100 * c:.0f}; genel %{100 * g:.0f})",
     "total_min_24h": lambda c, g: f"son 24 saatteki toplam kullanımda ({c:.0f} dk; genel {g:.0f} dk)",
+    "social_video_min": lambda c, g: f"sosyal medya + video süresinde ({c:.0f} dk; genel {g:.0f} dk)",
+    "night_min": lambda c, g: f"gece kullanımında ({c:.0f} dk; genel {g:.0f} dk)",
+    "mean_session_min": lambda c, g: f"ortalama oturum süresinde ({c:.0f} dk; genel {g:.0f} dk)",
 }
 
 
@@ -50,41 +53,70 @@ def fit_gmm(Z: np.ndarray, k: int, covariance: str, seed: int) -> GaussianMixtur
 
 
 def high_component(gmm: GaussianMixture) -> int:
-    """Risk indeksi = bileşen ortalamalarının (standart ölçek) 6 özellik üzerinden ortalaması; en yükseği."""
+    """Risk indeksi = bileşen ortalamalarının (standart ölçek) 4 özellik üzerinden ortalaması; en yükseği."""
     return int(np.argmax(gmm.means_.mean(axis=1)))
 
 
-def bic_scan(Z: np.ndarray, covariance: str) -> dict[int, GaussianMixture]:
-    return {k: fit_gmm(Z, k, covariance, config.SEED) for k in K_RANGE}
-
-
 def stability(Z: np.ndarray, k: int, covariance: str) -> tuple[float, list[float]]:
-    """5 seed'de proba ≥ 0,5 yüksek risk kümeleri; 10 çiftin Jaccard benzerliği ve ortalaması."""
+    """5 seed'de yumuşatılmış p_high ≥ 0,5 yüksek risk kümeleri; 10 çiftin Jaccard benzerliği ve ortalaması."""
     sets = []
     for seed in STABILITY_SEEDS:
         gmm = fit_gmm(Z, k, covariance, seed)
-        sets.append(gmm.predict_proba(Z)[:, high_component(gmm)] >= 0.5)
+        sets.append(tempered_proba(gmm, Z, TEMPERATURE)[:, high_component(gmm)] >= 0.5)
     pairs = [float((a & b).sum() / max((a | b).sum(), 1)) for a, b in itertools.combinations(sets, 2)]
     return float(np.mean(pairs)), pairs
 
 
-def select_model(Z: np.ndarray) -> dict:
-    """Kural: full + BIC minimumu; kararlılık < 0,80 ise diag (BIC ile), sonra diag K − 1 (K-39)."""
+def behavior_anchors(train: pd.DataFrame) -> tuple[np.ndarray, np.ndarray]:
+    """Eğitim kullanıcılarından kullanıcı başına en fazla 4 rastgele çapa; toplamlar ve What-If özellikleri."""
+    inter = load_interactions()
+    inter = inter[inter["user_id"].isin(train["user_id"].unique())]  # test kullanıcıları hiç okunmaz
+    rng = np.random.default_rng(config.SEED)
+    totals, curves = [], []
+    for user_id, df in inter.groupby("user_id", sort=True):
+        df = df.sort_values("start", kind="stable")
+        start, end = to_minutes(df["start"]), to_minutes(df["end"])
+        social = (df["category"] == "social_video").to_numpy()
+        anchors = train.loc[train["user_id"] == user_id, "t_min"].to_numpy()
+        for t in rng.choice(anchors, min(BEHAVIOR_ANCHORS_PER_USER, anchors.size), replace=False):
+            total, X = behavior.anchor_features(start, end, social, t)
+            totals.append(total)
+            curves.append(X)
+    return np.array(totals), np.array(curves)
+
+
+def select_model(Z: np.ndarray, transformer, lower, upper, totals: np.ndarray, curves: np.ndarray) -> dict:
+    """Kural (K-79): {full, diag} × K adayları önce davranış testlerinden geçer; geçenlerde BIC en düşük olan,
+    kararlılığı ≥ 0,80 ise seçilir. Değilse BIC sırasıyla bir sonraki geçen aday denenir."""
+    candidates = []
+    for covariance in COVARIANCES:
+        for k in K_RANGE:
+            gmm = fit_gmm(Z, k, covariance, config.SEED)
+            model = {"transformer": transformer, "lower": lower, "upper": upper, "gmm": gmm,
+                     "high": high_component(gmm), "temperature": TEMPERATURE}
+            risk, _ = predict_risk(model, curves.reshape(-1, len(FEATURES)))
+            risk = risk.reshape(curves.shape[:3])  # çapa × uygulama × 49
+            metrics = behavior.measure(totals, risk[:, 0], risk[:, 1])
+            candidates.append({"covariance": covariance, "k": k, "gmm": gmm, "bic": float(gmm.bic(Z)),
+                               "metrics": metrics, "failed": behavior.failures(metrics)})
     attempts = []
-    scans = {}
-    for covariance, k_shift in (("full", 0), ("diag", 0), ("diag", -1)):
-        if covariance not in scans:
-            scans[covariance] = bic_scan(Z, covariance)
-        bics = {k: float(m.bic(Z)) for k, m in scans[covariance].items()}
-        k = min(bics, key=bics.get) + k_shift
-        if k < K_RANGE.start:
-            continue
-        score, pairs = stability(Z, k, covariance)
-        attempts.append({"covariance": covariance, "k": k, "stability": score})
+    for cand in sorted((c for c in candidates if not c["failed"]), key=lambda c: c["bic"]):
+        score, pairs = stability(Z, cand["k"], cand["covariance"])
+        attempts.append({"covariance": cand["covariance"], "k": cand["k"], "stability": score})
         if score >= STABILITY_MIN:
-            return {"covariance": covariance, "k": k, "gmm": scans[covariance][k], "bic": bics,
-                    "stability": score, "pairs": pairs, "attempts": attempts}
-    raise SystemExit(f"Kararlılık hiçbir denemede ≥ {STABILITY_MIN} olmadı: {attempts}. Kullanıcıya seçenek sunulmalı.")
+            return {**cand, "stability": score, "pairs": pairs, "attempts": attempts, "candidates": candidates}
+    table = [(c["covariance"], c["k"], round(c["bic"]), c["failed"]) for c in candidates]
+    raise SystemExit(f"Davranış testlerini ve kararlılığı geçen aday yok: {table} {attempts}. Kullanıcıya seçenek sunulmalı.")
+
+
+def bic_note(chosen: dict) -> str:
+    """Model sekmesindeki seçim notu: kural ve BIC'i daha düşük olup testte kalan adaylar."""
+    lower = [c for c in chosen["candidates"] if c["bic"] < chosen["bic"]]
+    text = (f"Seçim kuralı: Sandbox davranış testlerini geçen adaylar arasında BIC en düşük olan "
+            f"({chosen['covariance']} kovaryans, K = {chosen['k']}).")
+    if lower:
+        text += f" BIC'i daha düşük {len(lower)} aday davranış testlerinden kaldı."
+    return text
 
 
 def rationale(profiles: list[dict], high: int, overall: dict) -> str:
@@ -92,11 +124,11 @@ def rationale(profiles: list[dict], high: int, overall: dict) -> str:
     comp = profiles[high]
     top = sorted(FEATURES, key=lambda f: comp["z_means"][f], reverse=True)[:3]
     parts = [PHRASES[f](comp["raw_means"][f], overall[f]) for f in top]
-    above = "altı özelliğin hepsinde genel ortalamanın üzerinde" if min(comp["z_means"].values()) > 0 else "risk indeksi en yüksek bileşen"
+    above = "dört özelliğin hepsinde genel ortalamanın üzerinde" if min(comp["z_means"].values()) > 0 else "risk indeksi en yüksek bileşen"
     return (
         f"Yüksek risk bileşeni eğitim pencerelerinin %{100 * comp['window_share']:.0f}'ini kapsıyor ve {above}. "
         f"En belirgin farklar {parts[0]}, {parts[1]} ve {parts[2]}. "
-        "Bu bileşen uzun süreli, yoğun ve sık uygulama değiştirilen bir kullanım örüntüsünü temsil ediyor."
+        "Bu bileşen gün boyu yoğun, uzun oturumlu ve sosyal medya/video ağırlıklı bir kullanım örüntüsünü temsil ediyor."
     )
 
 
@@ -107,10 +139,12 @@ def main() -> None:
     X_train, X_test = train[list(FEATURES)].to_numpy(), test[list(FEATURES)].to_numpy()
 
     transformer, lower, upper, Z = fit_preprocess(X_train)  # yalnızca eğitim pencereleri
-    chosen = select_model(Z)
+    totals, curves = behavior_anchors(train)  # yalnızca eğitim kullanıcıları
+    chosen = select_model(Z, transformer, lower, upper, totals, curves)
     gmm = chosen["gmm"]
     high = high_component(gmm)
-    model = {"features": FEATURES, "transformer": transformer, "lower": lower, "upper": upper, "gmm": gmm, "high": high}
+    model = {"features": FEATURES, "transformer": transformer, "lower": lower, "upper": upper, "gmm": gmm, "high": high,
+             "temperature": TEMPERATURE}
 
     labels = gmm.predict(Z)
     overall = dict(zip(FEATURES, X_train.mean(axis=0)))
@@ -123,7 +157,7 @@ def main() -> None:
             "window_share": float((labels == c).mean()),
             "risk_index": float(gmm.means_[c].mean()),
             "z_means": dict(zip(FEATURES, map(float, gmm.means_[c]))),
-            "raw_means": dict(zip(FEATURES, map(float, members.mean(axis=0) if len(members) else np.zeros(6)))),
+            "raw_means": dict(zip(FEATURES, map(float, members.mean(axis=0) if len(members) else np.zeros(len(FEATURES))))),
         })
 
     risk_train, ood_train = predict_risk(model, X_train)
@@ -134,16 +168,16 @@ def main() -> None:
     summary = {
         "covariance": chosen["covariance"],
         "k": chosen["k"],
-        "bic": {str(k): v for k, v in chosen["bic"].items()},
+        "temperature": TEMPERATURE,
+        "bic": {str(c["k"]): c["bic"] for c in chosen["candidates"] if c["covariance"] == chosen["covariance"]},
+        "candidates": [{"covariance": c["covariance"], "k": c["k"], "bic": c["bic"], "failed": c["failed"]}
+                       for c in chosen["candidates"]],
+        "behavior_train": chosen["metrics"],
         "high_component": high,
         "profiles": profiles,
         "overall_raw_means": {f: float(v) for f, v in overall.items()},
         "rationale": rationale(profiles, high, overall),
-        "bic_note": (
-            f"BIC, denenen aralıkta (K = {K_RANGE.start}–{K_RANGE.stop - 1}) K arttıkça düşmeye devam ediyor; "
-            f"seçilen K = {chosen['k']} aralığın üst sınırı. Aralık, yorumlanabilirlik için {K_RANGE.stop - 1} ile sınırlandı."
-            if chosen["k"] == K_RANGE.stop - 1 else None
-        ),
+        "bic_note": bic_note(chosen),
         "stability": {"score": chosen["stability"], "pairs": chosen["pairs"], "seeds": list(STABILITY_SEEDS),
                       "threshold": STABILITY_MIN, "attempts": chosen["attempts"]},
         "data": {
@@ -158,10 +192,10 @@ def main() -> None:
             "high_share_test": float((risk_test >= 50).mean()),
             "ood_share_train": float(ood_train.mean()),
             "ood_share_test": float(ood_test.mean()),
-            "test_profile_bands": {
-                "low_lt_30": int((risk_test < 30).sum()),
-                "mid_45_65": int(((risk_test >= 45) & (risk_test <= 65)).sum()),
-                "high_ge_75": int((risk_test >= 75).sum()),
+            "test_usage_bands": {  # Sandbox profil aralıkları, dk (K-81)
+                "low_lt_60": int((test["total_min_24h"] < 60).sum()),
+                "mid_120_240": int(test["total_min_24h"].between(120, 240, inclusive="left").sum()),
+                "high_gt_360": int((test["total_min_24h"] > 360).sum()),
             },
         },
     }
@@ -179,7 +213,10 @@ def main() -> None:
     joblib.dump(model, ARTIFACTS / "model.joblib", compress=3)
     (ARTIFACTS / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding="utf-8")
     (ARTIFACTS / "model_summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1), encoding="utf-8")
-    print(json.dumps({k: summary[k] for k in ("covariance", "k", "high_component", "rationale", "bic_note")}, ensure_ascii=False, indent=1))
+    print(json.dumps({k: summary[k] for k in ("covariance", "k", "high_component", "rationale", "bic_note", "behavior_train")},
+                     ensure_ascii=False, indent=1))
+    print("adaylar:", [(c["covariance"], c["k"], round(c["bic"]), c["failed"]) for c in summary["candidates"]])
+    print("kararlılık:", round(chosen["stability"], 3), "denemeler:", chosen["attempts"])
 
 
 if __name__ == "__main__":

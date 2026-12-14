@@ -214,7 +214,7 @@ button:disabled { cursor: not-allowed; opacity: 0.5; }
 }
 .feature__unit, .feature__delta { color: var(--color-muted); font-size: var(--type-label-size); font-weight: var(--type-body-weight); }
 .feature__delta { margin-left: var(--space-xs); }
-.features--compact { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-sm); }
+.features--compact { gap: var(--space-sm); }
 .features--compact .feature__value { font-size: var(--type-body-size); }
 
 /* Düğmeler ve alanlar */
@@ -250,7 +250,7 @@ button:disabled { cursor: not-allowed; opacity: 0.5; }
   font-variant-numeric: tabular-nums;
 }
 
-.segmented { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-sm); }
+.segmented { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-sm); }
 .segmented .button[aria-pressed="true"] { background: var(--color-primary); color: var(--color-on-primary); }
 
 /* Uyarı şeridi: yalnızca dağılım dışı için (DESIGN Ortak durumlar) */

@@ -1,12 +1,10 @@
 {
  "seed": 42,
  "features": [
-  "night_ratio",
-  "switch_rate",
-  "mean_session_min",
-  "last_hour_min",
-  "social_video_ratio",
-  "total_min_24h"
+  "total_min_24h",
+  "social_video_min",
+  "night_min",
+  "mean_session_min"
  ],
  "train_users": [
   0,

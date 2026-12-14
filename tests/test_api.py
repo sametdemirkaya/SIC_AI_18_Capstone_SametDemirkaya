@@ -69,7 +69,8 @@ def test_live_score_schema_and_latency(user):
 
 def test_sandbox_profiles_and_score_latency():
     profiles = client.get("/api/sandbox/profiles").json()
-    assert [p["profile_id"] for p in profiles[:3]] == ["low", "mid", "high"]
+    assert [p["profile_id"] for p in profiles[:4]] == ["low", "mid", "heavy_other", "heavy_social"]
+    assert all(p["short"] for p in profiles[:4])
     steps = [{"app": "YouTube", "minutes": 15}, {"app": None, "minutes": 5}, {"app": "WhatsApp", "minutes": 60}]
     response, elapsed = timed(lambda: client.post("/api/sandbox/score", json={"profile_id": "mid", "steps": steps}))
     assert response.status_code == 200 and elapsed < 0.5
