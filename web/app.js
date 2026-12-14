@@ -24,6 +24,7 @@ const state = {
   threshold: 70,
   live: { users: [], data: null, t: null, speed: 720, timer: null, busy: false, last: null, chart: null },
   sandbox: { profileId: null, steps: [], history: [], openApp: null, last: null, chart: null, loaded: false },
+  model: { loaded: false, chart: null },
 };
 
 /* ---------- Ortak hesaplar ---------- */
@@ -310,7 +311,7 @@ function renderEvents(t) {
   if (!shown.length) {
     const li = document.createElement("li");
     li.className = "events__empty";
-    li.textContent = "Henüz olay yok. Oynat'a bas.";
+    li.textContent = "Bu saate kadar olay yok.";
     list.append(li);
   }
 }
@@ -474,6 +475,106 @@ async function initSandbox() {
   S.loaded = true;
 }
 
+/* ---------- Model (DESIGN Akış C) ---------- */
+
+const pct = (v) => `%${fmt(v * 100, 0)}`;
+
+async function initModel() {
+  const M = state.model;
+  const s = await api("/model/summary");
+
+  // BIC grafiği: seçilen K yeşil noktayla vurgulanır
+  const ks = Object.keys(s.bic).map(Number).sort((a, b) => a - b);
+  const on = cssVar("--color-on-surface");
+  const pick = cssVar("--color-primary");
+  const muted = cssVar("--color-muted");
+  if (M.chart) M.chart.destroy();
+  M.chart = new Chart($("#model-chart"), {
+    type: "line",
+    data: {
+      labels: ks.map((k) => `K = ${k}`),
+      datasets: [{
+        data: ks.map((k) => s.bic[k]),
+        borderColor: on, borderWidth: 2,
+        pointRadius: ks.map((k) => (k === s.k ? 6 : 3)),
+        pointBackgroundColor: ks.map((k) => (k === s.k ? pick : on)),
+        pointBorderColor: ks.map((k) => (k === s.k ? pick : on)),
+      }],
+    },
+    options: {
+      animation: false,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => `BIC ${fmt(c.parsed.y, 0)}` } } },
+      scales: {
+        x: { grid: { display: false }, ticks: { color: muted } },
+        y: { grid: { color: cssVar("--color-surface-raised") }, ticks: { color: muted, callback: (v) => fmt(v, 0) } },
+      },
+    },
+  });
+  $("#model-bic-note").textContent = s.bic_note || `Seçilen bileşen sayısı: K = ${s.k}.`;
+
+  // Kararlılık: 5 başlangıçta yüksek risk bileşeninin örtüşmesi
+  const st = s.stability;
+  $("#model-stability").textContent = pct(st.score);
+  $("#model-stability-target").textContent = `Hedef ≥ ${pct(st.threshold)} · ${st.score >= st.threshold ? "sağlandı" : "sağlanmadı"}`;
+  $("#model-stability-note").textContent =
+    `Model ${st.seeds.length} farklı rastgele başlangıçla yeniden eğitildi; yüksek risk bileşenindeki pencerelerin örtüşmesi ` +
+    `${st.pairs.length} çiftte en düşük ${pct(Math.min(...st.pairs))}, en yüksek ${pct(Math.max(...st.pairs))}.`;
+
+  // Veri özeti
+  const d = s.data;
+  const e = s.evaluation;
+  const facts = [
+    ["Toplam kullanıcı", fmt(d.users, 0)],
+    ["Kullanıcı", `${d.train_users} / ${d.test_users}`],
+    ["Eğitim penceresi", fmt(d.train_windows, 0)],
+    ["Test penceresi", fmt(d.test_windows, 0)],
+    ["Yüksek risk payı", `${pct(e.high_share_train)} / ${pct(e.high_share_test)}`],
+    ["Dağılım dışı pay", `${pct(e.ood_share_train)} / ${pct(e.ood_share_test)}`],
+  ];
+  const dl = $("#model-data");
+  dl.innerHTML = "";
+  for (const [k, v] of facts) {
+    const row = document.createElement("div");
+    row.innerHTML = "<dt></dt><dd></dd>";
+    row.children[0].textContent = k;
+    row.children[1].textContent = v;
+    dl.append(row);
+  }
+
+  // Küme profilleri: risk indeksine göre sıralı, en altta genel ortalama
+  $("#model-table-title").textContent = `Küme profilleri · ${s.profiles.length} bileşen`;
+  const rows = $("#model-rows");
+  rows.innerHTML = "";
+  const addRow = (name, share, means, attrs) => {
+    const tr = document.createElement("tr");
+    Object.assign(tr.dataset, attrs);
+    const cells = [name, share, ...FEATURES.map((f) => featureText(f, means[f.key]))];
+    for (const c of cells) {
+      const td = document.createElement("td");
+      td.textContent = c;
+      tr.append(td);
+    }
+    rows.append(tr);
+    return tr;
+  };
+  for (const p of [...s.profiles].sort((a, b) => b.risk_index - a.risk_index)) {
+    const tr = addRow(`${p.component + 1}`, pct(p.window_share), p.raw_means, { high: String(p.high_risk) });
+    if (p.high_risk) {
+      const badge = document.createElement("span");
+      badge.className = "badge";
+      badge.dataset.band = "high";
+      badge.textContent = "Yüksek risk";
+      tr.children[0].append(badge);
+    }
+  }
+  addRow("Genel", "%100", s.overall_raw_means, { overall: "true" });
+  $("#model-rationale").textContent = s.rationale;
+
+  $("#tab-model").dataset.loading = "false";
+  M.loaded = true;
+}
+
 /* ---------- Sekmeler, eşik ve başlangıç ---------- */
 
 function showTab(name) {
@@ -481,6 +582,7 @@ function showTab(name) {
   for (const p of ["live", "sandbox", "model"]) $(`#tab-${p}`).hidden = p !== name;
   if (name !== "live") stopLive();
   if (name === "sandbox" && !state.sandbox.loaded) guarded(initSandbox);
+  if (name === "model" && !state.model.loaded) guarded(initModel);
 }
 
 function setThreshold(value) {

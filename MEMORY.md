@@ -37,7 +37,10 @@
 | 2026-12-14 | **Faz 5 tamam:** Render yeni imajı (artefaktlar + API) derledi; canlıda 8 uç nokta çalışıyor | `c50876c` |
 | 2026-12-14 | **Ekran taslağı:** Canlı Akış ve Sandbox, gerçek API verisiyle tasarım tuvalinde çizildi ve onaylandı (depoya girmedi) | Faz 6 planının parçası |
 | 2026-12-14 | **Faz 6 kodu:** `web/index.html`, `styles.css`, `app.js`; Canlı Akış (oynatma, zaman çizelgesi, olay akışı, 6 kart) ve Sandbox (profil, telefon, adımlar, What-If); dört ortak durum; yazı tipleri depoda; DESIGN v1.3; 43 test | `34391d8` |
-| 2026-12-14 | **Faz 6 tamam:** Render'daki `app.js` commit'le aynı (sha256); canlıda oynatma, Sandbox adımı (72 ms, %56 → %93) ve yazı tipleri çalışıyor; 1366×768'de kaydırma yok | bu commit |
+| 2026-12-14 | **Faz 6 tamam:** Render'daki `app.js` commit'le aynı (sha256); canlıda oynatma, Sandbox adımı (72 ms, %56 → %93) ve yazı tipleri çalışıyor; 1366×768'de kaydırma yok | `d7b0835` |
+| 2026-12-14 | **Faz 7 kodu:** Model sekmesi (BIC grafiği ve aralık notu, kararlılık %83 ve 10 çiftin aralığı, veri özeti, 8 bileşenli profil tablosu + genel ortalama, gerekçe); gerekçe metninin son cümlesi kaldırıldı; boş olay metni düzeltildi; 44 test | bu commit |
+| 2026-12-14 | **Türkçe tarama:** üç sekmenin görünür metni, `aria-label` ve `title` değerleri tarandı. Kalan İngilizce: Sandbox ve What-If (ürün terimi, K-76), BIC (kısaltma), uygulama adları (veri) | DESIGN Başarı 5 |
+| 2026-12-14 | **Kontrast (Model sekmesi):** yeni renk çifti yok; tablo vurgusu `on-surface` / `surface-raised` 13,58:1, rozet `on-risk` / `risk-high` 5,18:1 | DESIGN Başarı 4 |
 
 ### Bulgular ve öğrenimler
 
@@ -164,15 +167,19 @@
 | K-72 | 2026-12-14 | **Alt bilgi metni:** "Bu skor, kullanım davranışından üretilen bir tahmindir; kesin bir yargı değildir." | DESIGN'daki eski metin "teşhis" kelimesini içeriyordu (CLAUDE Yapma) | DESIGN v1.3 |
 | K-73 | 2026-12-14 | **JS testi:** Node olmadığı için JS birim testi yok. `safeMinutes` tarayıcıda Python ile karşılaştırıldı (265/265); pytest statik kontroller yapar: inline stil yok, CSS'te token dışı renk yok, yasak kelime yok, dosyalar sunuluyor | Yeni bağımlılık eklemeden doğrulama | `tests/test_web.py` |
 | K-74 | 2026-12-14 | **Oynatma temposu:** gerçek zamanda saniyede 1 adım; adım = hız × 1 sn (720× → 12 dk). Önceki istek sürüyorsa adım atlanır. Canlı Akış ilk ısınmasız kullanıcıyla, Sandbox Orta profille açılır | Bir gün ≈ 2 dk; Oynat 1 tıklama; Sandbox'ta ilk skor değişimi 2 tıklama | `web/app.js` |
+| K-75 | 2026-12-14 | **Gerekçe metninin son cümlesi kaldırıldı** ("Skor davranışsal bir göstergedir, tıbbi teşhis değildir."): `train.py` şablonundan ve `model_summary.json`'dan; model yeniden eğitilmedi. Test, dosyadaki metnin şablon çıktısıyla aynı olduğunu doğrular | Yasak kelime; alt bilgi aynı uyarıyı zaten her sekmede gösteriyor (K-72) | `pipeline/train.py`, `tests/test_model.py` |
+| K-76 | 2026-12-14 | **"Sandbox" ve "What-If" ürün terimi olarak kalır**; Türkçe tarama bunların dışındaki İngilizceyi arar | DESIGN'da tanımlı adlar; arayüzde DESIGN kazanır | DESIGN Akış B |
+| K-77 | 2026-12-14 | **Model sekmesi yerleşimi:** 12 sütunun 5'i sol (BIC, kararlılık, veri özeti), 7'si sağ (tablo, gerekçe). Tabloda bileşenler risk indeksine göre sıralı ve 1'den numaralı (dosyadaki bileşen 6 → arayüzde 7); başlıklar kısa, tam ad `title`'da. Kararlılık sayısı `headline` boyutunda (`display` yalnızca iki büyük sayı için) | 1366×768'e kaydırmasız sığması; DESIGN Typography | `web/` |
 
 ## Devamlılık — Kaldığımız yer
 
 **Şu an:**
-- Aşama: **Faz 6 tamam** (Canlı Akış + Sandbox canlıda; 43 test). Sıradaki: **Faz 7**.
-- Kod: `app/` (main, api, schemas, artifacts, scoring), `pipeline/` (load, build_windows, train, export), `web/` (index, styles, app.js, vendor: Chart.js + yazı tipleri), `tests/` (43 test), `artifacts/` (model, live/, profiles). Yeniden üretim: `build_windows` → `train` → `export`.
+- Aşama: **Faz 7 kodu tamam** (Model sekmesi, Türkçe tarama, 44 test). Push ve canlıda üç sekme kontrolü bekleniyor; sonra **Faz 8**.
+- Kod: `app/` (main, api, schemas, artifacts, scoring), `pipeline/` (load, build_windows, train, export), `web/` (index, styles, app.js, vendor: Chart.js + yazı tipleri), `tests/` (44 test), `artifacts/` (model, live/, profiles). Yeniden üretim: `build_windows` → `train` → `export`.
 
 **Sıradaki:**
-- Ardından **Faz 7 — Model sekmesi + cila** (K-50).
+- Faz 7 push'undan sonra canlıda üç sekme kontrol edilir.
+- Ardından **Faz 8 — Final dağıtım + teslim** (K-50): README, uçtan uca deneme, jüri deposu (açıldıysa).
 - Kullanıcı her belgeyi ayrı bir turda ve bir slayt görseliyle ister. Kodlamaya ancak açıkça izin verince geçilir.
 
 **Çalışma şekli (kullanıcı tercihi):**
@@ -225,5 +232,5 @@
 | 4 | GMM + doğrulama (BIC, Jaccard ≥ 0,80, kullanıcı onayı) | ✅ | 2026-12-14 | bu commit; K = 8, kararlılık 0,834, kullanıcı onaylı |
 | 5 | What-If + API (canlıda < 500 ms) | ✅ | 2026-12-14 | `4e84966` + bu commit; 39 test yeşil, Render'da skor 102–182 ms |
 | 6 | Arayüz: Canlı Akış + Sandbox | ✅ | 2026-12-14 | `34391d8` + bu commit; 43 test yeşil, canlıda kontrol edildi |
-| 7 | Model sekmesi + cila | ⏳ | — | — |
+| 7 | Model sekmesi + cila | 🔄 kod ✅, push bekleniyor | 2026-12-14 → | bu commit; 44 test yeşil |
 | 8 | Final dağıtım + teslim (README, jüri deposu) | ⏳ | — | — |

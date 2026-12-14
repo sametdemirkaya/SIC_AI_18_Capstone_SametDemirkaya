@@ -197,7 +197,7 @@
   "social_video_ratio": 0.2516073920484487,
   "total_min_24h": 197.74075715295274
  },
- "rationale": "Yüksek risk bileşeni eğitim pencerelerinin %21'ini kapsıyor ve altı özelliğin hepsinde genel ortalamanın üzerinde. En belirgin farklar son 1 saatlik aktivitede (ortalama 26 dk; genel 8 dk), son 24 saatteki toplam kullanımda (345 dk; genel 198 dk) ve uygulama değiştirme sıklığında (saatte 27; genel 14). Bu bileşen uzun süreli, yoğun ve sık uygulama değiştirilen bir kullanım örüntüsünü temsil ediyor. Skor davranışsal bir göstergedir, tıbbi teşhis değildir.",
+ "rationale": "Yüksek risk bileşeni eğitim pencerelerinin %21'ini kapsıyor ve altı özelliğin hepsinde genel ortalamanın üzerinde. En belirgin farklar son 1 saatlik aktivitede (ortalama 26 dk; genel 8 dk), son 24 saatteki toplam kullanımda (345 dk; genel 198 dk) ve uygulama değiştirme sıklığında (saatte 27; genel 14). Bu bileşen uzun süreli, yoğun ve sık uygulama değiştirilen bir kullanım örüntüsünü temsil ediyor.",
  "bic_note": "BIC, denenen aralıkta (K = 2–8) K arttıkça düşmeye devam ediyor; seçilen K = 8 aralığın üst sınırı. Aralık, yorumlanabilirlik için 8 ile sınırlandı.",
  "stability": {
   "score": 0.8339290891344794,

@@ -137,7 +137,9 @@ button:disabled { cursor: not-allowed; opacity: 0.5; }
 .panel--live > .column { grid-column: span 4; }
 .panel--live > .column--wide { grid-column: span 8; }
 .panel--sandbox { grid-template-columns: 300px 340px minmax(0, 1fr); }
-.panel--model { grid-template-columns: minmax(0, 1fr); align-content: start; }
+.panel--model { grid-template-columns: repeat(12, minmax(0, 1fr)); align-content: start; }
+.panel--model > .column:first-child { grid-column: span 5; }
+.panel--model > .column:last-child { grid-column: span 7; }
 
 .column { display: flex; flex-direction: column; gap: var(--space-lg); min-width: 0; }
 .stack { display: flex; flex-direction: column; gap: var(--space-md); }
@@ -270,6 +272,37 @@ button:disabled { cursor: not-allowed; opacity: 0.5; }
 .chart { position: relative; }
 .chart--timeline { height: 200px; }
 .chart--whatif { height: 190px; }
+.chart--bic { height: 170px; }
+
+/* Model sekmesi */
+.stat {
+  font-size: var(--type-headline-size);
+  font-weight: var(--type-headline-weight);
+  line-height: var(--type-headline-line);
+  font-variant-numeric: tabular-nums;
+  margin-top: var(--space-sm);
+}
+.facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-sm) var(--space-lg); margin: var(--space-sm) 0 0; }
+.facts div { display: flex; justify-content: space-between; gap: var(--space-sm); }
+.facts dt { color: var(--color-muted); font-size: var(--type-label-size); }
+.facts dd { margin: 0; font-weight: var(--type-headline-weight); font-variant-numeric: tabular-nums; }
+.table-wrap { overflow-x: auto; }
+.table { width: 100%; border-collapse: collapse; font-size: var(--type-label-size); font-variant-numeric: tabular-nums; }
+.table th {
+  padding: var(--space-xs) var(--space-sm);
+  color: var(--color-muted);
+  font-weight: var(--type-label-weight);
+  text-align: right;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--color-surface-raised);
+}
+.table td { padding: var(--space-xs) var(--space-sm); text-align: right; white-space: nowrap; }
+.table th:first-child, .table td:first-child { text-align: left; }
+.table tbody tr + tr td { border-top: 1px solid var(--color-surface-raised); }
+.table tr[data-high="true"] td { background: var(--color-surface-raised); font-weight: var(--type-headline-weight); }
+.table tr[data-overall="true"] td { color: var(--color-muted); }
+.table .badge { margin: 0 0 0 var(--space-sm); padding: 0 var(--space-sm); }
+.rationale { margin: var(--space-sm) 0 0; }
 
 /* Olay akışı ve senaryo adımları */
 .events {
@@ -339,7 +372,10 @@ button:disabled { cursor: not-allowed; opacity: 0.5; }
 [data-loading="true"] .display,
 [data-loading="true"] .badge,
 [data-loading="true"] .events,
-[data-loading="true"] .feature__value { visibility: hidden; }
+[data-loading="true"] .feature__value,
+[data-loading="true"] .stat,
+[data-loading="true"] .table,
+[data-loading="true"] .rationale { visibility: hidden; }
 @keyframes skeleton { from { opacity: 1; } to { opacity: 0.55; } }
 
 .footer {

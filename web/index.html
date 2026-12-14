@@ -139,8 +139,53 @@
   </main>
 
   <!-- Model (Faz 7) -->
-  <main id="tab-model" class="panel panel--model" hidden>
-    <div class="card"><p class="note">Model sekmesi bir sonraki adımda eklenecek: BIC grafiği, küme profilleri ve kararlılık sonucu.</p></div>
+  <main id="tab-model" class="panel panel--model" data-loading="true" hidden>
+    <section class="column">
+      <div class="card">
+        <div class="card__head"><span class="card__caption">BIC: bileşen sayısına göre</span><span class="card__hint">Düşük BIC daha iyi uyum demek</span></div>
+        <div class="chart chart--bic"><canvas id="model-chart" role="img" aria-label="Bileşen sayısına göre BIC grafiği; seçilen bileşen sayısı yeşil"></canvas></div>
+        <p class="note" id="model-bic-note"></p>
+      </div>
+      <div class="card">
+        <div class="card__caption">Kararlılık</div>
+        <div class="score__row">
+          <div class="stat" id="model-stability">%–</div>
+          <span class="chip" id="model-stability-target">Hedef ≥ %80</span>
+        </div>
+        <p class="note" id="model-stability-note"></p>
+      </div>
+      <div class="card">
+        <div class="card__head"><span class="card__caption">Veri özeti</span><span class="card__hint">İkili değerler: eğitim / test</span></div>
+        <dl class="facts" id="model-data"></dl>
+      </div>
+    </section>
+
+    <section class="column">
+      <div class="card">
+        <div class="card__head"><span class="card__caption" id="model-table-title">Küme profilleri</span><span class="card__hint">Eğitim pencerelerinde özellik ortalamaları</span></div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th scope="col">Bileşen</th>
+                <th scope="col" title="Bileşene düşen eğitim penceresi payı">Pay</th>
+                <th scope="col" title="Gece kullanım oranı">Gece</th>
+                <th scope="col" title="Uygulama değiştirme sıklığı (saatte)">Geçiş / sa</th>
+                <th scope="col" title="Ortalama oturum süresi (dk)">Oturum dk</th>
+                <th scope="col" title="Son 1 saatlik aktivite (dk)">Son 1 sa dk</th>
+                <th scope="col" title="Sosyal medya + video oranı">Sosyal</th>
+                <th scope="col" title="Son 24 saatte toplam kullanım (dk)">24 sa dk</th>
+              </tr>
+            </thead>
+            <tbody id="model-rows"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card__caption">Neden "yüksek risk"?</div>
+        <p class="rationale" id="model-rationale"></p>
+      </div>
+    </section>
   </main>
 
   <footer class="footer">Bu skor, kullanım davranışından üretilen bir tahmindir; kesin bir yargı değildir.</footer>

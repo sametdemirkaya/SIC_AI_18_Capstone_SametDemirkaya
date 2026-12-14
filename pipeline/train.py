@@ -96,8 +96,7 @@ def rationale(profiles: list[dict], high: int, overall: dict) -> str:
     return (
         f"Yüksek risk bileşeni eğitim pencerelerinin %{100 * comp['window_share']:.0f}'ini kapsıyor ve {above}. "
         f"En belirgin farklar {parts[0]}, {parts[1]} ve {parts[2]}. "
-        "Bu bileşen uzun süreli, yoğun ve sık uygulama değiştirilen bir kullanım örüntüsünü temsil ediyor. "
-        "Skor davranışsal bir göstergedir, tıbbi teşhis değildir."
+        "Bu bileşen uzun süreli, yoğun ve sık uygulama değiştirilen bir kullanım örüntüsünü temsil ediyor."
     )
 
 

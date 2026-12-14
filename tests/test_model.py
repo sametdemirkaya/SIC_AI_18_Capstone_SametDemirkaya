@@ -70,3 +70,12 @@ def test_ood_flag(summary, model):
     extreme[FEATURES.index("switch_rate")] = 1000.0
     _, ood = predict_risk(model, np.array([typical, extreme]))
     assert ood.tolist() == [False, True]
+
+
+def test_rationale_matches_template_and_language(summary):
+    """Gerekçe metni onaylı şablonun çıktısıyla aynıdır ve yasak kelime içermez (K-67, K-75)."""
+    from pipeline.train import rationale
+
+    text = rationale(summary["profiles"], summary["high_component"], summary["overall_raw_means"])
+    assert summary["rationale"] == text
+    assert "teşhis" not in text.lower()
