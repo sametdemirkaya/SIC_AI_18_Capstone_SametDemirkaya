@@ -33,7 +33,8 @@
 | 2026-12-14 | **Faz 2 tamam:** `pipeline/load.py` (tar okuma → Broken atma → kararlı sıralama → etkileşim birleştirme `>` 1 dk, 60 dk kırpma → oturum `>` 5 dk → UTC−5 → kategori), `tests/test_load.py` (hızlı + slow; 13 test yeşil), `notebooks/eda.ipynb` (4 bölüm, çalıştırılmış). Saat farkı ve kategori tablosu kullanıcı onayıyla `config.py`'ye yazıldı | `5c03d7d` |
 | 2026-12-14 | **Faz 3 tamam:** `app/scoring.py` (6 özellik, yalnızca numpy; oturumlar da burada hesaplanır), `pipeline/build_windows.py` (önce 80/20 kullanıcı bölmesi, sonra saatlik çapalar, ısınma dışlama, eğitimde ≤ 168 çapa, `cache/windows.csv.gz`), `tests/test_features.py` ve `tests/test_split.py`. 21 test yeşil | `2d15284` |
 | 2026-12-14 | **Faz 4 tamam:** `pipeline/train.py` (Yeo-Johnson + %1–%99 kırpma, GMM K = 2–8 BIC taraması, yüksek risk bileşeni, 5 seed Jaccard, yedek plan), `app/scoring.py`'ye `predict_risk`, `artifacts/` (model.joblib 7 KB, meta.json, model_summary.json), `tests/test_model.py` ve `test_split`'e meta.json sızıntı testi. 29 test yeşil. Model özeti kullanıcı onaylı (K-45) | `564aa1a` |
-| 2026-12-14 | **Faz 5 kodu:** `app/scoring.py` (What-If 49 nokta, `safe_minutes`), `pipeline/export.py` (53 canlı akış kullanıcısı, 3 profil), `app/artifacts.py`, `app/schemas.py`, `app/api.py` (8 uç nokta, Türkçe 404/422), `app/main.py` (router, açılışta yükleme, Türkçe doğrulama hatası), Dockerfile'a `COPY artifacts/`, `config.SANDBOX_APPS`. `test_whatif.py` ve genişletilmiş `test_api.py`; 39 test yeşil. Render ölçümü push'tan sonra | bu commit |
+| 2026-12-14 | **Faz 5 kodu:** `app/scoring.py` (What-If 49 nokta, `safe_minutes`), `pipeline/export.py` (53 canlı akış kullanıcısı, 3 profil), `app/artifacts.py`, `app/schemas.py`, `app/api.py` (8 uç nokta, Türkçe 404/422), `app/main.py` (router, açılışta yükleme, Türkçe doğrulama hatası), Dockerfile'a `COPY artifacts/`, `config.SANDBOX_APPS`. `test_whatif.py` ve genişletilmiş `test_api.py`; 39 test yeşil. Render ölçümü push'tan sonra | `4e84966` |
+| 2026-12-14 | **Faz 5 tamam:** Render yeni imajı (artefaktlar + API) derledi; canlıda 8 uç nokta çalışıyor | bu commit |
 
 ### Bulgular ve öğrenimler
 
@@ -72,6 +73,7 @@
 | 2026-12-14 | **Canlı akış ve profiller:** 53 kullanıcı (12'si ısınmalı, tek günlük). Profiller: Düşük risk 0,0 (bant 10.554), Orta 56,2 (bant 147), Yüksek 94,9 (bant 1.972). `artifacts/` 760 KB | < 10 MB |
 | 2026-12-14 | **K-16 canlı akış kullanıcılarında:** günün sonundaki pencerelerde ortalama eğri 60/120/240 dk: sosyal 52,8 / 60,3 / 62,7 · WhatsApp-Chrome 51,2 / 55,1 / 55,3. 60. dk'da fark küçük (1,6) | Test ortalama düzeyde geçiyor (K-68) |
 | 2026-12-14 | **Yerel süre:** skor uç noktaları HTTP üzerinden 9–29 ms (What-If dahil) | Hedef < 500 ms |
+| 2026-12-14 | **Render süreleri (sıcak, Frankfurt):** canlı skor 105–128 ms, Sandbox skoru 102–182 ms, diğer uç noktalar ~100–110 ms | INTENT 7 (< 500 ms) sağlandı |
 | 2026-12-14 | **Render ölçümleri:** sıcak `/api/health` ~0,10 s (Frankfurt). 18 dk boşta bekledikten sonra **soğuk başlangıç 17,4 s**; hemen ardından 0,18 s | Demodan en az 1 dk önce `/api/health` açılarak servis uyandırılır |
 | 2026-12-14 | **pytest uyarıları:** starlette TestClient için `httpx` ve anyio kullanımdan kalkma uyarıları veriyor | Kütüphane içi uyarı; testleri etkilemiyor |
 | 2026-12-14 | **127.0.0.1 sayfası:** Git Credential Manager'ın tarayıcı akışında açılan beyaz `127.0.0.1` sayfası normaldir; yetki yerel olarak teslim edilir | Kullanıcıya açıklandı |
@@ -153,11 +155,11 @@
 ## Devamlılık — Kaldığımız yer
 
 **Şu an:**
-- Aşama: **Faz 5 kodu tamam** (What-If, export, 8 uç nokta, 39 test). Push ve **Render'da < 500 ms ölçümü** bekleniyor; sonra **Faz 6**.
+- Aşama: **Faz 5 tamam** (What-If, export, 8 uç nokta, 39 test; Render'da skor ≤ 182 ms). Sıradaki: **Faz 6**.
 - Kod: `app/` (main, api, schemas, artifacts, scoring), `pipeline/` (load, build_windows, train, export), `web/` iskeleti, `tests/` (39 test), `artifacts/` (model, live/, profiles). Yeniden üretim: `build_windows` → `train` → `export`.
 
 **Sıradaki:**
-- Faz 5'i kapat: push (onayla) → Render'da skor uç noktalarını ölç (< 500 ms) → karnede Durak 5 ✅.
+- Faz 6'nın başında, plan onayının parçası olarak **ekranların görsel taslağı** önerildi (kullanıcı kararı bekleniyor); Sandbox'taki ani risk sıçramasının ekranda nasıl anlatılacağı da orada seçilecek.
 - Ardından **Faz 6 — Arayüz: Canlı Akış + Sandbox** (K-50). Güvenli süre ve renk bandı tarayıcıda eğriden (`safe_minutes`'in JS karşılığı).
 - Kullanıcı her belgeyi ayrı bir turda ve bir slayt görseliyle ister. Kodlamaya ancak açıkça izin verince geçilir.
 
@@ -209,7 +211,7 @@
 | 2 | Veri yükleme + EDA (saat farkı, kategori eşlemesi) | ✅ | 2026-12-14 | bu commit; 13 test yeşil, etkileşim sayısı notebook'la birebir |
 | 3 | Pencereler + 6 özellik (sızıntısız bölme) | ✅ | 2026-12-14 | bu commit; 21 test yeşil, 0,11 ms/pencere |
 | 4 | GMM + doğrulama (BIC, Jaccard ≥ 0,80, kullanıcı onayı) | ✅ | 2026-12-14 | bu commit; K = 8, kararlılık 0,834, kullanıcı onaylı |
-| 5 | What-If + API (canlıda < 500 ms) | 🔄 kod ✅, Render ölçümü bekleniyor | 2026-12-14 → | bu commit; 39 test yeşil, yerelde 9–29 ms |
+| 5 | What-If + API (canlıda < 500 ms) | ✅ | 2026-12-14 | `4e84966` + bu commit; 39 test yeşil, Render'da skor 102–182 ms |
 | 6 | Arayüz: Canlı Akış + Sandbox | ⏳ | — | — |
 | 7 | Model sekmesi + cila | ⏳ | — | — |
 | 8 | Final dağıtım + teslim (README, jüri deposu) | ⏳ | — | — |
