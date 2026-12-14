@@ -136,7 +136,7 @@ components:
 # DESIGN — Dijital Risk Paneli
 
 > Ürünün tasarım sözleşmesi. Önce neden, sonra ne. Her karar gerekçesiyle buraya işlenir. CLAUDE.md ile çelişirse **DESIGN.md kazanır**.
-> Kaynak: INTENT.md v1.0 · Format: Google Labs `design.md` (alpha) · Durum: **ONAYLANDI v1.2** (v1.1: özellik kartları 5 → 6, bkz. MEMORY K-34; v1.2: linter yerine elle kontrast kontrolü, K-47)
+> Kaynak: INTENT.md v1.0 · Format: Google Labs `design.md` (alpha) · Durum: **ONAYLANDI v1.3** (v1.1: özellik kartları 5 → 6, bkz. MEMORY K-34; v1.2: linter yerine elle kontrast kontrolü, K-47; v1.3: alt bilgi metni ve sıçrama açıklaması, K-71, K-72)
 
 ## Problem
 
@@ -190,7 +190,7 @@ Tek sayfalık, **Türkçe** web arayüzü. Üst çubukta sekmeler ve **risk eşi
 - **Isınma:** Pencere 24 saati doldurmadıysa rozet gösterilir: "Isınma: veri henüz 24 saat değil".
 - **Dağılım dışı:** Sarı uyarı şeridi gösterilir: "Bu senaryo eğitim verisinin dışında; skor yaklaşık."
 - **Yükleniyor / hata:** İskelet kartlar gösterilir. Hata mesajı kibar ve eyleme yönelik olur: "Sunucuya ulaşılamadı. Tekrar dene."
-- **Sabit alt bilgi:** "Bu skor davranışsal bir göstergedir, tıbbi teşhis değildir."
+- **Sabit alt bilgi:** "Bu skor, kullanım davranışından üretilen bir tahmindir; kesin bir yargı değildir."
 
 ## Tasarım prensipleri
 
@@ -269,6 +269,7 @@ Kartlar `md` (12px), telefon çerçevesi `lg` (20px), sekmeler ve rozetler `full
 - **Telefon çerçevesi** (`phone-frame` ve `app-icon`): 2×3 ikon ızgarası, durum çubuğunda simüle saat. Her ikonun altında kategori etiketi bulunur. Açık uygulama yeşil çerçeveyle işaretlenir.
 - **Kontroller:** `button-primary` (Oynat, uygulama aç), `button-secondary` (Durdur, Sıfırla, +dk), `tab-active` / `tab-inactive`.
 - **Uyarı şeridi** (`banner-warning`): Isınma ve dağılım dışı durumları için.
+- **Sıçrama açıklaması** (`card-caption`): Risk iki skor arasında 20 puan veya daha fazla değişirse risk kartının altında gri bir satır yazar: "22:15: risk %56 → %93. Son 1 saatlik aktivite: 9 → 20 dk." Değişen özellik kartlarında ▲/▼ görünür. Satır bir sonraki sıçramaya veya sıfırlamaya kadar kalır.
 
 ## Do's and Don'ts
 

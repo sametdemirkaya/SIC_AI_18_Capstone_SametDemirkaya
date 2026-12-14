@@ -34,7 +34,9 @@
 | 2026-12-14 | **Faz 3 tamam:** `app/scoring.py` (6 özellik, yalnızca numpy; oturumlar da burada hesaplanır), `pipeline/build_windows.py` (önce 80/20 kullanıcı bölmesi, sonra saatlik çapalar, ısınma dışlama, eğitimde ≤ 168 çapa, `cache/windows.csv.gz`), `tests/test_features.py` ve `tests/test_split.py`. 21 test yeşil | `2d15284` |
 | 2026-12-14 | **Faz 4 tamam:** `pipeline/train.py` (Yeo-Johnson + %1–%99 kırpma, GMM K = 2–8 BIC taraması, yüksek risk bileşeni, 5 seed Jaccard, yedek plan), `app/scoring.py`'ye `predict_risk`, `artifacts/` (model.joblib 7 KB, meta.json, model_summary.json), `tests/test_model.py` ve `test_split`'e meta.json sızıntı testi. 29 test yeşil. Model özeti kullanıcı onaylı (K-45) | `564aa1a` |
 | 2026-12-14 | **Faz 5 kodu:** `app/scoring.py` (What-If 49 nokta, `safe_minutes`), `pipeline/export.py` (53 canlı akış kullanıcısı, 3 profil), `app/artifacts.py`, `app/schemas.py`, `app/api.py` (8 uç nokta, Türkçe 404/422), `app/main.py` (router, açılışta yükleme, Türkçe doğrulama hatası), Dockerfile'a `COPY artifacts/`, `config.SANDBOX_APPS`. `test_whatif.py` ve genişletilmiş `test_api.py`; 39 test yeşil. Render ölçümü push'tan sonra | `4e84966` |
-| 2026-12-14 | **Faz 5 tamam:** Render yeni imajı (artefaktlar + API) derledi; canlıda 8 uç nokta çalışıyor | bu commit |
+| 2026-12-14 | **Faz 5 tamam:** Render yeni imajı (artefaktlar + API) derledi; canlıda 8 uç nokta çalışıyor | `c50876c` |
+| 2026-12-14 | **Ekran taslağı:** Canlı Akış ve Sandbox, gerçek API verisiyle tasarım tuvalinde çizildi ve onaylandı (depoya girmedi) | Faz 6 planının parçası |
+| 2026-12-14 | **Faz 6 kodu:** `web/index.html`, `styles.css`, `app.js`; Canlı Akış (oynatma, zaman çizelgesi, olay akışı, 6 kart) ve Sandbox (profil, telefon, adımlar, What-If); dört ortak durum; yazı tipleri depoda; DESIGN v1.3; 43 test | bu commit |
 
 ### Bulgular ve öğrenimler
 
@@ -74,6 +76,11 @@
 | 2026-12-14 | **K-16 canlı akış kullanıcılarında:** günün sonundaki pencerelerde ortalama eğri 60/120/240 dk: sosyal 52,8 / 60,3 / 62,7 · WhatsApp-Chrome 51,2 / 55,1 / 55,3. 60. dk'da fark küçük (1,6) | Test ortalama düzeyde geçiyor (K-68) |
 | 2026-12-14 | **Yerel süre:** skor uç noktaları HTTP üzerinden 9–29 ms (What-If dahil) | Hedef < 500 ms |
 | 2026-12-14 | **Render süreleri (sıcak, Frankfurt):** canlı skor 105–128 ms, Sandbox skoru 102–182 ms, diğer uç noktalar ~100–110 ms | INTENT 7 (< 500 ms) sağlandı |
+| 2026-12-14 | **JS güvenli süre:** tarayıcıdaki `safeMinutes`, 53 kullanıcı × 5 eşikte (265 durum) Python `safe_minutes` ile birebir aynı | K-73 |
+| 2026-12-14 | **Eşik kaydırıcısı:** güvenli süre, bant ve eşik çizgisi 1,8 ms'de güncelleniyor; sunucuya istek gitmiyor | DESIGN Başarı 3 (≤ 1 sn) |
+| 2026-12-14 | **Kontrast:** kullanılan 11 metin/arka plan çiftinin en düşüğü 5,18:1 (`on-risk` / `risk-high`) | DESIGN Başarı 4 (≥ 4,5:1) |
+| 2026-12-14 | **Gerçek dağılım dışı durum:** kullanıcı 101'in günü başında ve Yüksek profil + 1 sa Instagram senaryosunda `ood=true`; şerit sayfayı kaydırmadan sığıyor | DESIGN Başarı 6 |
+| 2026-12-14 | **Grafik tuzağı:** Chart.js kapsayıcısı esnek yükseklikte olunca sütunu uzatıp sayfayı kaydırıyor | Grafik yükseklikleri CSS'te sabit (200 / 190 px) |
 | 2026-12-14 | **Render ölçümleri:** sıcak `/api/health` ~0,10 s (Frankfurt). 18 dk boşta bekledikten sonra **soğuk başlangıç 17,4 s**; hemen ardından 0,18 s | Demodan en az 1 dk önce `/api/health` açılarak servis uyandırılır |
 | 2026-12-14 | **pytest uyarıları:** starlette TestClient için `httpx` ve anyio kullanımdan kalkma uyarıları veriyor | Kütüphane içi uyarı; testleri etkilemiyor |
 | 2026-12-14 | **127.0.0.1 sayfası:** Git Credential Manager'ın tarayıcı akışında açılan beyaz `127.0.0.1` sayfası normaldir; yetki yerel olarak teslim edilir | Kullanıcıya açıklandı |
@@ -151,16 +158,21 @@
 | K-67 | 2026-12-14 | **Gerekçe metni** kullanıcı onaylı Türkçe şablonla üretilir (ondalıksız, birimli; z-değeri en yüksek 3 özellik) ve `model_summary.json`'a yazılır; K aralık sınırındaysa **`bic_note`** de yazılır ve Model sekmesinde gösterilir | Jüriye dürüst ve anlaşılır anlatım | `model_summary.json`, DESIGN Akış C |
 | K-68 | 2026-12-14 | **K-16 ortalama düzeyde** sınanır (kullanıcı onayı, seçenek A): onaylı model aynen kalır; sosyal medya/video uygulamalarının ortalama What-If eğrisi 60/120/240 dk'da WhatsApp ve Chrome'un üstünde olmalı. Pencere bazında fark garanti değil; güvenli süre iki uçta toplanır. Jüriye: "Model aktif ve yoğun oturumu çabuk tanıyor" | Sosyal oran zayıf ayırt edici (z 0,35); `reg_covar` eğrileri bozuyor; özellik yeniden tasarımı süreye sığmaz | `tests/test_whatif.py` |
 | K-69 | 2026-12-14 | **Faz 5 yorumları** (kullanıcı onayı): Sandbox adımında `app: null` = uygulama kapalı, zaman kullanımsız ilerler; adım yoksa devam eden uygulama profilin son kullandığı uygulama; replay günü ilk kayıttan 24 sa sonra başlar (gece yarısına hizalanmaz). API'de 6 uygulama kısa adla (WhatsApp, Chrome), diğerleri LSApp adıyla | DESIGN B.6; Canlı Akış kuralıyla tutarlılık; TRD §3 | `app/api.py`, `config.SANDBOX_APPS` |
+| K-70 | 2026-12-14 | **Yazı tipleri depoda** (K-53 kapandı): Inter 4.1 (`InterVariable.woff2`, 352 KB) ve JetBrains Mono 2.304 (`JetBrainsMono-Regular.woff2`, 92 KB), resmi GitHub sürümlerinden; OFL lisans metinleriyle `web/vendor/fonts/` altında | Demo CDN'e bağlı kalmaz (Chart.js ile aynı ilke) | `web/vendor/fonts/` |
+| K-71 | 2026-12-14 | **Sıçrama açıklaması:** risk iki skor arasında ≥ 20 puan değişirse risk kartının altında gri satır (saat, eski → yeni risk, göreli en çok değişen özellik); değişen kartlarda ▲/▼. Satır bir sonraki sıçramaya ya da sıfırlamaya kadar kalır. Turuncu şerit yalnızca dağılım dışı için | Keskin olasılıkların (K-68) jüriye açıklanması; 720×'te 1 sn'lik satır okunamaz | DESIGN v1.3 Components |
+| K-72 | 2026-12-14 | **Alt bilgi metni:** "Bu skor, kullanım davranışından üretilen bir tahmindir; kesin bir yargı değildir." | DESIGN'daki eski metin "teşhis" kelimesini içeriyordu (CLAUDE Yapma) | DESIGN v1.3 |
+| K-73 | 2026-12-14 | **JS testi:** Node olmadığı için JS birim testi yok. `safeMinutes` tarayıcıda Python ile karşılaştırıldı (265/265); pytest statik kontroller yapar: inline stil yok, CSS'te token dışı renk yok, yasak kelime yok, dosyalar sunuluyor | Yeni bağımlılık eklemeden doğrulama | `tests/test_web.py` |
+| K-74 | 2026-12-14 | **Oynatma temposu:** gerçek zamanda saniyede 1 adım; adım = hız × 1 sn (720× → 12 dk). Önceki istek sürüyorsa adım atlanır. Canlı Akış ilk ısınmasız kullanıcıyla, Sandbox Orta profille açılır | Bir gün ≈ 2 dk; Oynat 1 tıklama; Sandbox'ta ilk skor değişimi 2 tıklama | `web/app.js` |
 
 ## Devamlılık — Kaldığımız yer
 
 **Şu an:**
-- Aşama: **Faz 5 tamam** (What-If, export, 8 uç nokta, 39 test; Render'da skor ≤ 182 ms). Sıradaki: **Faz 6**.
-- Kod: `app/` (main, api, schemas, artifacts, scoring), `pipeline/` (load, build_windows, train, export), `web/` iskeleti, `tests/` (39 test), `artifacts/` (model, live/, profiles). Yeniden üretim: `build_windows` → `train` → `export`.
+- Aşama: **Faz 6 kodu tamam** (Canlı Akış + Sandbox, dört ortak durum, 43 test). Push ve Render'da kontrol bekleniyor; sonra **Faz 7**.
+- Kod: `app/` (main, api, schemas, artifacts, scoring), `pipeline/` (load, build_windows, train, export), `web/` (index, styles, app.js, vendor: Chart.js + yazı tipleri), `tests/` (43 test), `artifacts/` (model, live/, profiles). Yeniden üretim: `build_windows` → `train` → `export`.
 
 **Sıradaki:**
-- Faz 6'nın başında, plan onayının parçası olarak **ekranların görsel taslağı** önerildi (kullanıcı kararı bekleniyor); Sandbox'taki ani risk sıçramasının ekranda nasıl anlatılacağı da orada seçilecek.
-- Ardından **Faz 6 — Arayüz: Canlı Akış + Sandbox** (K-50). Güvenli süre ve renk bandı tarayıcıda eğriden (`safe_minutes`'in JS karşılığı).
+- Faz 6 push'undan sonra Render'da arayüz açılıp iki sekme kontrol edilir.
+- Ardından **Faz 7 — Model sekmesi + cila** (K-50).
 - Kullanıcı her belgeyi ayrı bir turda ve bir slayt görseliyle ister. Kodlamaya ancak açıkça izin verince geçilir.
 
 **Çalışma şekli (kullanıcı tercihi):**
@@ -177,7 +189,7 @@
 - [x] `CLAUDE.md` belge tablosundaki ⏳ işaretleri kaldırıldı (CLAUDE v1.1).
 - [x] DESIGN linter'ı: çalıştırılmayacak, elle kontrol yapılacak (K-47).
 - [x] Render servisi kuruldu ve canlı; soğuk başlangıç 17,4 s (K-46, K-55).
-- [ ] Faz 6: Inter ve JetBrains Mono yazı tiplerinin kaynağı kararlaştırılacak (K-53).
+- [x] Yazı tipleri depoya eklendi (K-70).
 - [x] Keskin olasılıkların What-If'e etkisi değerlendirildi; model aynı, K-16 ortalama düzeyde (K-68).
 - [x] `MEMORY.md` commit'i push edildi (`a11524c`).
 - [ ] Jüri deposu henüz açılmadı.
@@ -212,6 +224,6 @@
 | 3 | Pencereler + 6 özellik (sızıntısız bölme) | ✅ | 2026-12-14 | bu commit; 21 test yeşil, 0,11 ms/pencere |
 | 4 | GMM + doğrulama (BIC, Jaccard ≥ 0,80, kullanıcı onayı) | ✅ | 2026-12-14 | bu commit; K = 8, kararlılık 0,834, kullanıcı onaylı |
 | 5 | What-If + API (canlıda < 500 ms) | ✅ | 2026-12-14 | `4e84966` + bu commit; 39 test yeşil, Render'da skor 102–182 ms |
-| 6 | Arayüz: Canlı Akış + Sandbox | ⏳ | — | — |
+| 6 | Arayüz: Canlı Akış + Sandbox | 🔄 kod ✅, push bekleniyor | 2026-12-14 → | bu commit; 43 test yeşil, 1366×768'e sığıyor |
 | 7 | Model sekmesi + cila | ⏳ | — | — |
 | 8 | Final dağıtım + teslim (README, jüri deposu) | ⏳ | — | — |

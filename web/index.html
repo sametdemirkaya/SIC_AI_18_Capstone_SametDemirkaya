@@ -5,10 +5,144 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Dijital Risk Paneli</title>
   <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/vendor/chart.umd.min.js" defer></script>
+  <script src="/static/app.js" defer></script>
 </head>
 <body>
-  <main class="loading">
-    <p class="loading__text">Yükleniyor…</p>
+  <header class="topbar">
+    <div class="topbar__left">
+      <h1 class="topbar__title">Dijital Risk Paneli</h1>
+      <nav class="tabs" aria-label="Sekmeler">
+        <button type="button" class="tab" data-tab="live" aria-selected="true">Canlı Akış</button>
+        <button type="button" class="tab" data-tab="sandbox" aria-selected="false">Sandbox</button>
+        <button type="button" class="tab" data-tab="model" aria-selected="false">Model</button>
+      </nav>
+    </div>
+    <label class="threshold">Risk eşiği
+      <input id="threshold" type="range" min="50" max="95" step="1" value="70">
+      <output id="threshold-value" for="threshold" class="threshold__value">%70</output>
+    </label>
+  </header>
+
+  <div id="error" class="error" role="alert" hidden>
+    <span id="error-text">Sunucuya ulaşılamadı. Tekrar dene.</span>
+    <button type="button" id="error-retry" class="button button--secondary">Tekrar dene</button>
+  </div>
+
+  <!-- Canlı Akış (DESIGN Akış A) -->
+  <main id="tab-live" class="panel panel--live" data-loading="true">
+    <section class="column">
+      <div class="card score" data-scope="live">
+        <div class="card__caption">Anlık risk</div>
+        <div class="score__row">
+          <div class="display" data-field="risk">%0</div>
+          <span class="badge" data-field="band" data-band="low">Düşük</span>
+        </div>
+        <span class="chip" data-field="warmup" hidden>Isınma: veri henüz 24 saat değil</span>
+        <p class="note" data-field="note" hidden></p>
+      </div>
+      <div class="card safe" data-scope="live">
+        <div class="card__caption" data-field="safe-caption">Güvenli süre</div>
+        <div class="display" data-field="safe">– dk</div>
+      </div>
+      <div class="features" data-scope="live"></div>
+    </section>
+
+    <section class="column column--wide">
+      <div class="controls">
+        <label class="field">Kullanıcı
+          <select id="live-user" class="select"></select>
+        </label>
+        <button type="button" id="live-play" class="button button--primary">Oynat</button>
+        <button type="button" id="live-stop" class="button button--secondary">Durdur</button>
+        <button type="button" id="live-reset" class="button button--secondary">Sıfırla</button>
+        <div class="speeds" role="group" aria-label="Oynatma hızı">
+          <button type="button" class="pill" data-speed="60" aria-pressed="false">60×</button>
+          <button type="button" class="pill" data-speed="360" aria-pressed="false">360×</button>
+          <button type="button" class="pill" data-speed="720" aria-pressed="true">720×</button>
+        </div>
+      </div>
+      <div class="banner" data-scope="live" hidden>
+        <span>Bu senaryo eğitim verisinin dışında; skor yaklaşık.</span>
+        <button type="button" class="button button--banner" data-action="focus-user">Başka kullanıcı seç</button>
+      </div>
+      <div class="card">
+        <div class="card__head">
+          <span class="card__caption">24 saatlik risk · <span class="card__hint" data-field="threshold-hint">Kesikli çizgi: eşik %70</span></span>
+          <span class="clock">Simüle saat <span id="live-clock" class="clock__time">--:--</span> <span id="live-date"></span></span>
+        </div>
+        <div class="chart chart--timeline"><canvas id="live-chart" aria-label="24 saatlik risk zaman çizelgesi" role="img"></canvas></div>
+      </div>
+      <div class="card card--fill">
+        <div class="card__caption">Olay akışı · son 10 olay</div>
+        <ol id="live-events" class="events"></ol>
+      </div>
+    </section>
   </main>
+
+  <!-- Sandbox (DESIGN Akış B) -->
+  <main id="tab-sandbox" class="panel panel--sandbox" data-loading="true" hidden>
+    <section class="column">
+      <div class="card stack">
+        <div class="card__caption">Başlangıç profili</div>
+        <div class="segmented" id="sandbox-profiles" role="group" aria-label="Başlangıç profili"></div>
+        <label class="field field--block">veya bir test kullanıcısından başla
+          <select id="sandbox-user" class="select"><option value="">Seç…</option></select>
+        </label>
+      </div>
+      <div class="card card--fill stack">
+        <div class="card__caption">Senaryo adımları</div>
+        <ol id="sandbox-steps" class="events"></ol>
+        <button type="button" id="sandbox-reset" class="button button--secondary">Profili sıfırla</button>
+      </div>
+    </section>
+
+    <section class="phone" aria-label="Simüle telefon">
+      <div class="phone__status"><span id="sandbox-clock" class="clock__time">--:--</span><span>Simüle telefon</span></div>
+      <div id="sandbox-apps" class="phone__grid"></div>
+      <div class="phone__actions">
+        <div class="phone__open" id="sandbox-open">Bir uygulamaya dokun, sonra süre ekle.</div>
+        <div class="phone__row">
+          <button type="button" class="button button--secondary" data-minutes="5">+5 dk</button>
+          <button type="button" class="button button--secondary" data-minutes="15">+15 dk</button>
+          <button type="button" class="button button--secondary" data-minutes="60">+1 sa</button>
+        </div>
+        <button type="button" id="sandbox-close" class="button button--primary">Uygulamayı kapat</button>
+      </div>
+    </section>
+
+    <section class="column">
+      <div class="card score score--split" data-scope="sandbox">
+        <div>
+          <div class="card__caption">Anlık risk</div>
+          <div class="score__row">
+            <div class="display" data-field="risk">%0</div>
+            <span class="badge" data-field="band" data-band="low">Düşük</span>
+          </div>
+        </div>
+        <div class="safe" data-scope="sandbox">
+          <div class="card__caption" data-field="safe-caption">Güvenli süre</div>
+          <div class="display" data-field="safe">– dk</div>
+        </div>
+        <p class="note score__note" data-field="note" hidden></p>
+      </div>
+      <div class="banner" data-scope="sandbox" hidden>
+        <span>Bu senaryo eğitim verisinin dışında; skor yaklaşık.</span>
+        <button type="button" class="button button--banner" data-action="reset-profile">Profili sıfırla</button>
+      </div>
+      <div class="card card--fill">
+        <div class="card__head"><span class="card__caption" id="whatif-title">Devam edersen (What-If)</span><span class="card__hint" data-field="threshold-hint">Kesikli çizgi: eşik %70</span></div>
+        <div class="chart chart--whatif"><canvas id="sandbox-chart" aria-label="Kullanıma devam edilirse 4 saatlik risk eğrisi" role="img"></canvas></div>
+      </div>
+      <div class="features features--compact" data-scope="sandbox"></div>
+    </section>
+  </main>
+
+  <!-- Model (Faz 7) -->
+  <main id="tab-model" class="panel panel--model" hidden>
+    <div class="card"><p class="note">Model sekmesi bir sonraki adımda eklenecek: BIC grafiği, küme profilleri ve kararlılık sonucu.</p></div>
+  </main>
+
+  <footer class="footer">Bu skor, kullanım davranışından üretilen bir tahmindir; kesin bir yargı değildir.</footer>
 </body>
 </html>
