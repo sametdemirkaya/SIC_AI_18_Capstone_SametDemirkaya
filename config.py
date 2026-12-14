@@ -43,3 +43,14 @@ APP_CATEGORY = {
     **dict.fromkeys(_BROWSER, "browser"),
     **dict.fromkeys(_OTHER, "other"),
 }
+
+# Sandbox'taki 6 uygulama: API adı → LSApp adı (INTENT 5, K-08)
+SANDBOX_APPS = {
+    "YouTube": "YouTube",
+    "Instagram": "Instagram",
+    "Facebook": "Facebook",
+    "Twitter": "Twitter",
+    "WhatsApp": "WhatsApp Messenger",
+    "Chrome": "Google Chrome",
+}
+BAND_OFFSET = 20  # renk bandı: düşük < eşik − 20 ≤ orta < eşik ≤ yüksek (K-14)

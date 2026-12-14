@@ -32,7 +32,8 @@
 | 2026-12-14 | **Faz 1 tamam:** Render Web Service `dijital-risk-paneli` (Docker, Frankfurt, Free, `main`, sağlık kontrolü `/api/health`, otomatik dağıtım) canlı: https://dijital-risk-paneli.onrender.com. GitHub uygulaması yalnızca bu depoya yetkili. Canlıda `/`, `/static/*` ve `/api/health` 200 | `d7fb518` |
 | 2026-12-14 | **Faz 2 tamam:** `pipeline/load.py` (tar okuma → Broken atma → kararlı sıralama → etkileşim birleştirme `>` 1 dk, 60 dk kırpma → oturum `>` 5 dk → UTC−5 → kategori), `tests/test_load.py` (hızlı + slow; 13 test yeşil), `notebooks/eda.ipynb` (4 bölüm, çalıştırılmış). Saat farkı ve kategori tablosu kullanıcı onayıyla `config.py`'ye yazıldı | `5c03d7d` |
 | 2026-12-14 | **Faz 3 tamam:** `app/scoring.py` (6 özellik, yalnızca numpy; oturumlar da burada hesaplanır), `pipeline/build_windows.py` (önce 80/20 kullanıcı bölmesi, sonra saatlik çapalar, ısınma dışlama, eğitimde ≤ 168 çapa, `cache/windows.csv.gz`), `tests/test_features.py` ve `tests/test_split.py`. 21 test yeşil | `2d15284` |
-| 2026-12-14 | **Faz 4 tamam:** `pipeline/train.py` (Yeo-Johnson + %1–%99 kırpma, GMM K = 2–8 BIC taraması, yüksek risk bileşeni, 5 seed Jaccard, yedek plan), `app/scoring.py`'ye `predict_risk`, `artifacts/` (model.joblib 7 KB, meta.json, model_summary.json), `tests/test_model.py` ve `test_split`'e meta.json sızıntı testi. 29 test yeşil. Model özeti kullanıcı onaylı (K-45) | bu commit |
+| 2026-12-14 | **Faz 4 tamam:** `pipeline/train.py` (Yeo-Johnson + %1–%99 kırpma, GMM K = 2–8 BIC taraması, yüksek risk bileşeni, 5 seed Jaccard, yedek plan), `app/scoring.py`'ye `predict_risk`, `artifacts/` (model.joblib 7 KB, meta.json, model_summary.json), `tests/test_model.py` ve `test_split`'e meta.json sızıntı testi. 29 test yeşil. Model özeti kullanıcı onaylı (K-45) | `564aa1a` |
+| 2026-12-14 | **Faz 5 kodu:** `app/scoring.py` (What-If 49 nokta, `safe_minutes`), `pipeline/export.py` (53 canlı akış kullanıcısı, 3 profil), `app/artifacts.py`, `app/schemas.py`, `app/api.py` (8 uç nokta, Türkçe 404/422), `app/main.py` (router, açılışta yükleme, Türkçe doğrulama hatası), Dockerfile'a `COPY artifacts/`, `config.SANDBOX_APPS`. `test_whatif.py` ve genişletilmiş `test_api.py`; 39 test yeşil. Render ölçümü push'tan sonra | bu commit |
 
 ### Bulgular ve öğrenimler
 
@@ -66,6 +67,11 @@
 | 2026-12-14 | **BIC aralık sınırında:** 2 → 8 arası sürekli düşüyor (164.078 → 22.492); K = 8 aralığın üst sınırı | Model sekmesinde not olarak gösterilir (K-67) |
 | 2026-12-14 | **Sıfır yığılması gerçekleşti:** 4 bileşende son 1 saat = 0, 3'ünde gece oranı = 0, 3'ünde sosyal oran = 0. Yüksek risk bileşenini etkilemiyor; düşük riskli tarafı parçalıyor | Önceden öngörülmüştü; kullanıcıyla değerlendirildi |
 | 2026-12-14 | **Keskin olasılıklar:** test pencerelerinde risk < 30: 10.554 · 45–65: **147** (%1,1) · ≥ 75: 1.972. Yüksek risk payı eğitim %20,8 / test %17,1; ood eğitim %5,4 / test %7,1 | Faz 5: What-If eğrisi ve gösterge sıçrayabilir; eğriler görülünce yeniden değerlendirilecek |
+| 2026-12-14 | **What-If keşfi (150 test penceresi):** ortalama risk 240 dk'da sosyal 71 / WhatsApp-Chrome 56; eşiğe ulaşan %66 / %48. Pencere bazında 60. dk'da %57 eşit, %20'sinde WhatsApp yüksek. Eşiği aşan eğriler ~10 dk'da aşıyor (sıfır yığılması: 10 dk kullanım "son 1 saat = 0" bileşenlerini düşürüyor); güvenli süre çoğunlukla 5–15 dk ya da > 4 sa | K-68 |
+| 2026-12-14 | **`reg_covar` denendi, reddedildi:** 0,01'de sıçrama 18 → 2,8 ve kararlılık 0,99, ama risk uzun kullanımda düşüyor (45 → 36) ve sosyal/diğer farkı kayboluyor (44/42). 0,05–0,2'de WhatsApp bazen daha hızlı | Güvenli süre kavramıyla çelişir; model değiştirilmedi |
+| 2026-12-14 | **Canlı akış ve profiller:** 53 kullanıcı (12'si ısınmalı, tek günlük). Profiller: Düşük risk 0,0 (bant 10.554), Orta 56,2 (bant 147), Yüksek 94,9 (bant 1.972). `artifacts/` 760 KB | < 10 MB |
+| 2026-12-14 | **K-16 canlı akış kullanıcılarında:** günün sonundaki pencerelerde ortalama eğri 60/120/240 dk: sosyal 52,8 / 60,3 / 62,7 · WhatsApp-Chrome 51,2 / 55,1 / 55,3. 60. dk'da fark küçük (1,6) | Test ortalama düzeyde geçiyor (K-68) |
+| 2026-12-14 | **Yerel süre:** skor uç noktaları HTTP üzerinden 9–29 ms (What-If dahil) | Hedef < 500 ms |
 | 2026-12-14 | **Render ölçümleri:** sıcak `/api/health` ~0,10 s (Frankfurt). 18 dk boşta bekledikten sonra **soğuk başlangıç 17,4 s**; hemen ardından 0,18 s | Demodan en az 1 dk önce `/api/health` açılarak servis uyandırılır |
 | 2026-12-14 | **pytest uyarıları:** starlette TestClient için `httpx` ve anyio kullanımdan kalkma uyarıları veriyor | Kütüphane içi uyarı; testleri etkilemiyor |
 | 2026-12-14 | **127.0.0.1 sayfası:** Git Credential Manager'ın tarayıcı akışında açılan beyaz `127.0.0.1` sayfası normaldir; yetki yerel olarak teslim edilir | Kullanıcıya açıklandı |
@@ -141,15 +147,18 @@
 | K-65 | 2026-12-14 | **Model onaylandı** (K-45): GMM `full`, K = 8, seed 42, `n_init=5`; yüksek risk bileşeni 6; kararlılık 0,834 | Kurala uygun (BIC minimumu, ≥ 0,80); yüksek risk bileşeni tutarlı ve anlatılabilir | `artifacts/`, `pipeline/train.py` |
 | K-66 | 2026-12-14 | **Faz 4 yorumları** (kullanıcı onayı): yedek plan sırası full → diag (BIC ile K) → diag K − 1, olmazsa dur; profiller pencerelerin en olası bileşene atanmasıyla ham birimde; model dosyaları `train.py`'den, `export.py` (live, profiles) Faz 5'te; test pencereleri yalnızca `predict` ile raporlanır; `predict_risk` `app/scoring.py`'de (aynı formül) | TRD'deki boşlukları kapatmak | `pipeline/train.py`, `app/scoring.py` |
 | K-67 | 2026-12-14 | **Gerekçe metni** kullanıcı onaylı Türkçe şablonla üretilir (ondalıksız, birimli; z-değeri en yüksek 3 özellik) ve `model_summary.json`'a yazılır; K aralık sınırındaysa **`bic_note`** de yazılır ve Model sekmesinde gösterilir | Jüriye dürüst ve anlaşılır anlatım | `model_summary.json`, DESIGN Akış C |
+| K-68 | 2026-12-14 | **K-16 ortalama düzeyde** sınanır (kullanıcı onayı, seçenek A): onaylı model aynen kalır; sosyal medya/video uygulamalarının ortalama What-If eğrisi 60/120/240 dk'da WhatsApp ve Chrome'un üstünde olmalı. Pencere bazında fark garanti değil; güvenli süre iki uçta toplanır. Jüriye: "Model aktif ve yoğun oturumu çabuk tanıyor" | Sosyal oran zayıf ayırt edici (z 0,35); `reg_covar` eğrileri bozuyor; özellik yeniden tasarımı süreye sığmaz | `tests/test_whatif.py` |
+| K-69 | 2026-12-14 | **Faz 5 yorumları** (kullanıcı onayı): Sandbox adımında `app: null` = uygulama kapalı, zaman kullanımsız ilerler; adım yoksa devam eden uygulama profilin son kullandığı uygulama; replay günü ilk kayıttan 24 sa sonra başlar (gece yarısına hizalanmaz). API'de 6 uygulama kısa adla (WhatsApp, Chrome), diğerleri LSApp adıyla | DESIGN B.6; Canlı Akış kuralıyla tutarlılık; TRD §3 | `app/api.py`, `config.SANDBOX_APPS` |
 
 ## Devamlılık — Kaldığımız yer
 
 **Şu an:**
-- Aşama: **Faz 4 tamam** (GMM K = 8, kararlılık 0,834, model onaylı). Sıradaki: **Faz 5**.
-- Kod: `app/` (main, scoring), `pipeline/` (load, build_windows, train), `web/` iskeleti, `tests/` (29 test), `artifacts/` (model). Yeniden üretim: `python -m pipeline.build_windows` → `python -m pipeline.train`.
+- Aşama: **Faz 5 kodu tamam** (What-If, export, 8 uç nokta, 39 test). Push ve **Render'da < 500 ms ölçümü** bekleniyor; sonra **Faz 6**.
+- Kod: `app/` (main, api, schemas, artifacts, scoring), `pipeline/` (load, build_windows, train, export), `web/` iskeleti, `tests/` (39 test), `artifacts/` (model, live/, profiles). Yeniden üretim: `build_windows` → `train` → `export`.
 
 **Sıradaki:**
-- **Faz 5 — What-If + API** (faz başlangıcı kuralı K-50 uygulanır). `export.py` (live, profiles), Dockerfile'a `COPY artifacts/` (K-51). Keskin olasılıkların What-If eğrisine etkisi değerlendirilecek.
+- Faz 5'i kapat: push (onayla) → Render'da skor uç noktalarını ölç (< 500 ms) → karnede Durak 5 ✅.
+- Ardından **Faz 6 — Arayüz: Canlı Akış + Sandbox** (K-50). Güvenli süre ve renk bandı tarayıcıda eğriden (`safe_minutes`'in JS karşılığı).
 - Kullanıcı her belgeyi ayrı bir turda ve bir slayt görseliyle ister. Kodlamaya ancak açıkça izin verince geçilir.
 
 **Çalışma şekli (kullanıcı tercihi):**
@@ -167,7 +176,7 @@
 - [x] DESIGN linter'ı: çalıştırılmayacak, elle kontrol yapılacak (K-47).
 - [x] Render servisi kuruldu ve canlı; soğuk başlangıç 17,4 s (K-46, K-55).
 - [ ] Faz 6: Inter ve JetBrains Mono yazı tiplerinin kaynağı kararlaştırılacak (K-53).
-- [ ] Faz 5: keskin GMM olasılıklarının What-If eğrisine ve göstergeye etkisi değerlendirilecek (orta bant yalnızca 147 test penceresi).
+- [x] Keskin olasılıkların What-If'e etkisi değerlendirildi; model aynı, K-16 ortalama düzeyde (K-68).
 - [x] `MEMORY.md` commit'i push edildi (`a11524c`).
 - [ ] Jüri deposu henüz açılmadı.
 - [ ] Kullanıcıya GitHub'da "Keep my email addresses private" ayarını açması önerildi; kullanıcıda bekliyor.
@@ -200,7 +209,7 @@
 | 2 | Veri yükleme + EDA (saat farkı, kategori eşlemesi) | ✅ | 2026-12-14 | bu commit; 13 test yeşil, etkileşim sayısı notebook'la birebir |
 | 3 | Pencereler + 6 özellik (sızıntısız bölme) | ✅ | 2026-12-14 | bu commit; 21 test yeşil, 0,11 ms/pencere |
 | 4 | GMM + doğrulama (BIC, Jaccard ≥ 0,80, kullanıcı onayı) | ✅ | 2026-12-14 | bu commit; K = 8, kararlılık 0,834, kullanıcı onaylı |
-| 5 | What-If + API (canlıda < 500 ms) | ⏳ | — | — |
+| 5 | What-If + API (canlıda < 500 ms) | 🔄 kod ✅, Render ölçümü bekleniyor | 2026-12-14 → | bu commit; 39 test yeşil, yerelde 9–29 ms |
 | 6 | Arayüz: Canlı Akış + Sandbox | ⏳ | — | — |
 | 7 | Model sekmesi + cila | ⏳ | — | — |
 | 8 | Final dağıtım + teslim (README, jüri deposu) | ⏳ | — | — |

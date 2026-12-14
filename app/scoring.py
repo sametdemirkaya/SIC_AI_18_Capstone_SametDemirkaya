@@ -95,3 +95,25 @@ def predict_risk(model: dict, X: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     ood = np.any(clipped != z, axis=1)  # eğitimin %1–%99 aralığı dışına çıkan özellik var
     risk = 100 * model["gmm"].predict_proba(clipped)[:, model["high"]]
     return risk, ood
+
+
+APP_INDEX = {name: i for i, name in enumerate(sorted(config.APP_CATEGORY))}  # geçiş sayımı için kod
+WHATIF_STEPS = np.arange(0, config.WHATIF_HORIZON_MIN + 1, config.WHATIF_STEP_MIN, dtype=float)
+
+
+def whatif_features(
+    start: np.ndarray, end: np.ndarray, app: np.ndarray, social: np.ndarray, t: float, current_app: str
+) -> np.ndarray:
+    """Devam eden uygulama t'den itibaren m dakika daha kullanılırsa her m için özellikler (49 × 6; K-40)."""
+    rows = [compute_features(start, end, app, social, t)]
+    code, is_social = APP_INDEX[current_app], config.APP_CATEGORY[current_app] == "social_video"
+    s, a, so = np.append(start, t), np.append(app, code), np.append(social, is_social)
+    for m in WHATIF_STEPS[1:]:
+        rows.append(compute_features(s, np.append(end, t + m), a, so, t + m))
+    return np.array(rows)
+
+
+def safe_minutes(curve, threshold: float, step: int = config.WHATIF_STEP_MIN) -> int | None:
+    """Riskin eşiğe ilk ulaştığı dakika; zaten aşılmışsa 0, ufukta hiç ulaşmazsa None (TRD §3)."""
+    hits = np.flatnonzero(np.asarray(curve) >= threshold)
+    return int(hits[0] * step) if hits.size else None

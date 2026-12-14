@@ -12,7 +12,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY config.py .
 COPY app/ app/
 COPY web/ web/
-# Faz 5: COPY artifacts/ artifacts/
+COPY artifacts/ artifacts/
 
 # Render, dinlenecek portu $PORT değişkeniyle verir.
 CMD uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}
