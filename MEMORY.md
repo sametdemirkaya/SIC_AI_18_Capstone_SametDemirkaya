@@ -36,7 +36,8 @@
 | 2026-12-14 | **Faz 5 kodu:** `app/scoring.py` (What-If 49 nokta, `safe_minutes`), `pipeline/export.py` (53 canlı akış kullanıcısı, 3 profil), `app/artifacts.py`, `app/schemas.py`, `app/api.py` (8 uç nokta, Türkçe 404/422), `app/main.py` (router, açılışta yükleme, Türkçe doğrulama hatası), Dockerfile'a `COPY artifacts/`, `config.SANDBOX_APPS`. `test_whatif.py` ve genişletilmiş `test_api.py`; 39 test yeşil. Render ölçümü push'tan sonra | `4e84966` |
 | 2026-12-14 | **Faz 5 tamam:** Render yeni imajı (artefaktlar + API) derledi; canlıda 8 uç nokta çalışıyor | `c50876c` |
 | 2026-12-14 | **Ekran taslağı:** Canlı Akış ve Sandbox, gerçek API verisiyle tasarım tuvalinde çizildi ve onaylandı (depoya girmedi) | Faz 6 planının parçası |
-| 2026-12-14 | **Faz 6 kodu:** `web/index.html`, `styles.css`, `app.js`; Canlı Akış (oynatma, zaman çizelgesi, olay akışı, 6 kart) ve Sandbox (profil, telefon, adımlar, What-If); dört ortak durum; yazı tipleri depoda; DESIGN v1.3; 43 test | bu commit |
+| 2026-12-14 | **Faz 6 kodu:** `web/index.html`, `styles.css`, `app.js`; Canlı Akış (oynatma, zaman çizelgesi, olay akışı, 6 kart) ve Sandbox (profil, telefon, adımlar, What-If); dört ortak durum; yazı tipleri depoda; DESIGN v1.3; 43 test | `34391d8` |
+| 2026-12-14 | **Faz 6 tamam:** Render'daki `app.js` commit'le aynı (sha256); canlıda oynatma, Sandbox adımı (72 ms, %56 → %93) ve yazı tipleri çalışıyor; 1366×768'de kaydırma yok | bu commit |
 
 ### Bulgular ve öğrenimler
 
@@ -167,11 +168,10 @@
 ## Devamlılık — Kaldığımız yer
 
 **Şu an:**
-- Aşama: **Faz 6 kodu tamam** (Canlı Akış + Sandbox, dört ortak durum, 43 test). Push ve Render'da kontrol bekleniyor; sonra **Faz 7**.
+- Aşama: **Faz 6 tamam** (Canlı Akış + Sandbox canlıda; 43 test). Sıradaki: **Faz 7**.
 - Kod: `app/` (main, api, schemas, artifacts, scoring), `pipeline/` (load, build_windows, train, export), `web/` (index, styles, app.js, vendor: Chart.js + yazı tipleri), `tests/` (43 test), `artifacts/` (model, live/, profiles). Yeniden üretim: `build_windows` → `train` → `export`.
 
 **Sıradaki:**
-- Faz 6 push'undan sonra Render'da arayüz açılıp iki sekme kontrol edilir.
 - Ardından **Faz 7 — Model sekmesi + cila** (K-50).
 - Kullanıcı her belgeyi ayrı bir turda ve bir slayt görseliyle ister. Kodlamaya ancak açıkça izin verince geçilir.
 
@@ -224,6 +224,6 @@
 | 3 | Pencereler + 6 özellik (sızıntısız bölme) | ✅ | 2026-12-14 | bu commit; 21 test yeşil, 0,11 ms/pencere |
 | 4 | GMM + doğrulama (BIC, Jaccard ≥ 0,80, kullanıcı onayı) | ✅ | 2026-12-14 | bu commit; K = 8, kararlılık 0,834, kullanıcı onaylı |
 | 5 | What-If + API (canlıda < 500 ms) | ✅ | 2026-12-14 | `4e84966` + bu commit; 39 test yeşil, Render'da skor 102–182 ms |
-| 6 | Arayüz: Canlı Akış + Sandbox | 🔄 kod ✅, push bekleniyor | 2026-12-14 → | bu commit; 43 test yeşil, 1366×768'e sığıyor |
+| 6 | Arayüz: Canlı Akış + Sandbox | ✅ | 2026-12-14 | `34391d8` + bu commit; 43 test yeşil, canlıda kontrol edildi |
 | 7 | Model sekmesi + cila | ⏳ | — | — |
 | 8 | Final dağıtım + teslim (README, jüri deposu) | ⏳ | — | — |
