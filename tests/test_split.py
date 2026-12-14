@@ -1,4 +1,7 @@
-"""Kullanıcı bazlı bölme ve pencere kuralları (TRD §6). meta.json kontrolü Faz 4'te eklenir."""
+"""Kullanıcı bazlı bölme, pencere kuralları ve meta.json sızıntı kontrolü (TRD §6)."""
+
+import json
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -49,3 +52,14 @@ def test_windows_respect_split_warmup_cap_and_empty_rule():
 
     assert stats["empty_windows_dropped"] > 0
     assert (windows["total_min_24h"] > 0).all()
+
+
+def test_meta_fit_users_are_training_users_only():
+    """0 sızıntı: dönüştürücü ve GMM'nin eğitildiği kullanıcılar yalnızca eğitim kullanıcılarıdır."""
+    meta = json.loads((Path(__file__).resolve().parent.parent / "artifacts" / "meta.json").read_text(encoding="utf-8"))
+    train, test, fit = set(meta["train_users"]), set(meta["test_users"]), set(meta["fit_users"])
+    assert train.isdisjoint(test)
+    assert len(train) + len(test) == 292
+    assert fit <= train and fit.isdisjoint(test)
+    again_train, again_test = split_users(sorted(train | test))
+    assert set(again_train) == train and set(again_test) == test

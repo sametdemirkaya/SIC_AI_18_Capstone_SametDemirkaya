@@ -1,0 +1,250 @@
+{
+ "covariance": "full",
+ "k": 8,
+ "bic": {
+  "2": 164078.00989709207,
+  "3": 120430.69164595973,
+  "4": 91663.0305968104,
+  "5": 63316.95348645382,
+  "6": 55498.70619015512,
+  "7": 28709.880838509154,
+  "8": 22492.07537033468
+ },
+ "high_component": 6,
+ "profiles": [
+  {
+   "component": 0,
+   "high_risk": false,
+   "window_share": 0.12736557524782216,
+   "risk_index": 0.30323457871859966,
+   "z_means": {
+    "night_ratio": 0.4811689784353722,
+    "switch_rate": 0.38078375837276807,
+    "mean_session_min": -0.0116354682241454,
+    "last_hour_min": 0.4157101179422057,
+    "social_video_ratio": 0.2522940091127312,
+    "total_min_24h": 0.30108607667266596
+   },
+   "raw_means": {
+    "night_ratio": 0.2064374377072549,
+    "switch_rate": 17.261486156836934,
+    "mean_session_min": 10.69619595362136,
+    "last_hour_min": 3.835973532444288,
+    "social_video_ratio": 0.29389947923721277,
+    "total_min_24h": 222.81576913181377
+   }
+  },
+  {
+   "component": 1,
+   "high_risk": false,
+   "window_share": 0.1049864824271553,
+   "risk_index": -1.1404944376309647,
+   "z_means": {
+    "night_ratio": -0.987535977726469,
+    "switch_rate": -1.2858530538486732,
+    "mean_session_min": -1.0707586246951657,
+    "last_hour_min": -0.8657530929482168,
+    "social_video_ratio": -1.1958803018500153,
+    "total_min_24h": -1.4371855747172482
+   },
+   "raw_means": {
+    "night_ratio": 6.848381703222409e-07,
+    "switch_rate": 2.3553659038995214,
+    "mean_session_min": 6.076761813537451,
+    "last_hour_min": 0.0,
+    "social_video_ratio": 4.813575829244732e-06,
+    "total_min_24h": 23.39632808754259
+   }
+  },
+  {
+   "component": 2,
+   "high_risk": false,
+   "window_share": 0.114198457995394,
+   "risk_index": 0.06530268288575865,
+   "z_means": {
+    "night_ratio": -0.9874715282834131,
+    "switch_rate": 0.11503707933286247,
+    "mean_session_min": 0.13579475362267526,
+    "last_hour_min": 0.903908300882764,
+    "social_video_ratio": 0.19694872448291137,
+    "total_min_24h": 0.027598767276751982
+   },
+   "raw_means": {
+    "night_ratio": 4.946780185160344e-06,
+    "switch_rate": 12.228258122288079,
+    "mean_session_min": 12.489257856423135,
+    "last_hour_min": 16.488543036778026,
+    "social_video_ratio": 0.2954162727424948,
+    "total_min_24h": 185.71500804097093
+   }
+  },
+  {
+   "component": 3,
+   "high_risk": false,
+   "window_share": 0.064283568639231,
+   "risk_index": -0.6193620498717555,
+   "z_means": {
+    "night_ratio": 0.9094908748132888,
+    "switch_rate": -0.9151642723572441,
+    "mean_session_min": -0.6850051993408675,
+    "last_hour_min": -0.8657530929482189,
+    "social_video_ratio": -1.1958691517372295,
+    "total_min_24h": -0.9638714576602616
+   },
+   "raw_means": {
+    "night_ratio": 0.44507319036334614,
+    "switch_rate": 3.469017276162695,
+    "mean_session_min": 7.580885983262834,
+    "last_hour_min": 0.0,
+    "social_video_ratio": 6.146778108824314e-06,
+    "total_min_24h": 66.39505451794632
+   }
+  },
+  {
+   "component": 4,
+   "high_risk": false,
+   "window_share": 0.12185841594072294,
+   "risk_index": -0.32218114561175215,
+   "z_means": {
+    "night_ratio": -0.9875018802192497,
+    "switch_rate": -0.1765209660491468,
+    "mean_session_min": -0.016959706527408705,
+    "last_hour_min": -0.8657530929482161,
+    "social_video_ratio": 0.4063680971459858,
+    "total_min_24h": -0.29271932507247733
+   },
+   "raw_means": {
+    "night_ratio": 2.983095890256316e-06,
+    "switch_rate": 8.559584594411096,
+    "mean_session_min": 11.405136812902581,
+    "last_hour_min": 0.0,
+    "social_video_ratio": 0.3538587853983166,
+    "total_min_24h": 136.8668789375365
+   }
+  },
+  {
+   "component": 5,
+   "high_risk": false,
+   "window_share": 0.2186342244918394,
+   "risk_index": 0.10910641856325591,
+   "z_means": {
+    "night_ratio": 0.5572816186291029,
+    "switch_rate": 0.17396004341947705,
+    "mean_session_min": 0.21613693028602607,
+    "last_hour_min": -0.8657530929470404,
+    "social_video_ratio": 0.3468896992963242,
+    "total_min_24h": 0.22612331269564565
+   },
+   "raw_means": {
+    "night_ratio": 0.2379341855951533,
+    "switch_rate": 15.145991387935345,
+    "mean_session_min": 13.304018035348124,
+    "last_hour_min": 8.530547969915077e-13,
+    "social_video_ratio": 0.3328944496877558,
+    "total_min_24h": 220.24659186650007
+   }
+  },
+  {
+   "component": 6,
+   "high_risk": true,
+   "window_share": 0.20792029638530088,
+   "risk_index": 0.7048811311099499,
+   "z_means": {
+    "night_ratio": 0.4176911132742578,
+    "switch_rate": 0.6917331719034119,
+    "mean_session_min": 0.5503211866199352,
+    "last_hour_min": 1.3415059310247726,
+    "social_video_ratio": 0.347435498417542,
+    "total_min_24h": 0.88059988541978
+   },
+   "raw_means": {
+    "night_ratio": 0.17283999304115472,
+    "switch_rate": 27.321984466020165,
+    "mean_session_min": 15.901922688880234,
+    "last_hour_min": 26.41697969378322,
+    "social_video_ratio": 0.31038104548295614,
+    "total_min_24h": 345.267589696916
+   }
+  },
+  {
+   "component": 7,
+   "high_risk": false,
+   "window_share": 0.0407529788725343,
+   "risk_index": -0.3718098811458599,
+   "z_means": {
+    "night_ratio": 0.13345188991069792,
+    "switch_rate": -0.6980215039316777,
+    "mean_session_min": -0.3965126467170339,
+    "last_hour_min": 0.4342732114368997,
+    "social_video_ratio": -1.1958363582568585,
+    "total_min_24h": -0.5082138793171866
+   },
+   "raw_means": {
+    "night_ratio": 0.19238485385803025,
+    "switch_rate": 4.886605408848552,
+    "mean_session_min": 8.940129033386642,
+    "last_hour_min": 9.769287469519957,
+    "social_video_ratio": 1.037051886032696e-05,
+    "total_min_24h": 118.00262080271172
+   }
+  }
+ ],
+ "overall_raw_means": {
+  "night_ratio": 0.15070267092995004,
+  "switch_rate": 14.299678062836549,
+  "mean_session_min": 11.883080330683812,
+  "last_hour_min": 8.262290978367059,
+  "social_video_ratio": 0.2516073920484487,
+  "total_min_24h": 197.74075715295274
+ },
+ "rationale": "Yüksek risk bileşeni eğitim pencerelerinin %21'ini kapsıyor ve altı özelliğin hepsinde genel ortalamanın üzerinde. En belirgin farklar son 1 saatlik aktivitede (ortalama 26 dk; genel 8 dk), son 24 saatteki toplam kullanımda (345 dk; genel 198 dk) ve uygulama değiştirme sıklığında (saatte 27; genel 14). Bu bileşen uzun süreli, yoğun ve sık uygulama değiştirilen bir kullanım örüntüsünü temsil ediyor. Skor davranışsal bir göstergedir, tıbbi teşhis değildir.",
+ "bic_note": "BIC, denenen aralıkta (K = 2–8) K arttıkça düşmeye devam ediyor; seçilen K = 8 aralığın üst sınırı. Aralık, yorumlanabilirlik için 8 ile sınırlandı.",
+ "stability": {
+  "score": 0.8339290891344794,
+  "pairs": [
+   0.8256100291023059,
+   0.7865016872890889,
+   0.9094302065190346,
+   0.8867030101919886,
+   0.9193734162635337,
+   0.8861085126286249,
+   0.7577352136392338,
+   0.8249651324965133,
+   0.7232105040237188,
+   0.8196531791907514
+  ],
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "threshold": 0.8,
+  "attempts": [
+   {
+    "covariance": "full",
+    "k": 8,
+    "stability": 0.8339290891344794
+   }
+  ]
+ },
+ "data": {
+  "users": 292,
+  "train_users": 233,
+  "test_users": 59,
+  "train_windows": 19974,
+  "test_windows": 12884
+ },
+ "evaluation": {
+  "high_share_train": 0.2078702313006909,
+  "high_share_test": 0.17098727103384043,
+  "ood_share_train": 0.05381996595574247,
+  "ood_share_test": 0.07109593294008072,
+  "test_profile_bands": {
+   "low_lt_30": 10554,
+   "mid_45_65": 147,
+   "high_ge_75": 1972
+  }
+ }
+}

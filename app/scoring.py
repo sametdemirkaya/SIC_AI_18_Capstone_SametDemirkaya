@@ -82,3 +82,16 @@ def compute_features(
         social_min / total if total > 0 else 0.0,
         total,
     ])
+
+
+def predict_risk(model: dict, X: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Özellik satırlarından risk (0–100) ve dağılım dışı bayrağını döndürür (TRD §3).
+
+    model: pipeline/train.py'nin yazdığı sözlük (transformer, lower, upper, gmm, high).
+    """
+    X = np.atleast_2d(np.asarray(X, dtype=float))
+    z = model["transformer"].transform(X)
+    clipped = np.clip(z, model["lower"], model["upper"])
+    ood = np.any(clipped != z, axis=1)  # eğitimin %1–%99 aralığı dışına çıkan özellik var
+    risk = 100 * model["gmm"].predict_proba(clipped)[:, model["high"]]
+    return risk, ood
