@@ -3,7 +3,6 @@
  "features": [
   "total_min_24h",
   "social_video_min",
-  "night_min",
   "mean_session_min"
  ],
  "train_users": [

@@ -10,7 +10,6 @@ SandboxApp = Literal["YouTube", "Instagram", "Facebook", "Twitter", "WhatsApp", 
 class Features(BaseModel):
     total_min_24h: float
     social_video_min: float
-    night_min: float
     mean_session_min: float
 
 

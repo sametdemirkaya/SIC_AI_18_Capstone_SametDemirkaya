@@ -42,6 +42,9 @@
 | 2026-12-14 | **Faz 7 tamam:** canlıda üç sekme çalışıyor (oynatma, Sandbox %56 → %93, Model %83 ve 9 tablo satırı); üçü de 1366×768'de kaydırmasız; konsolda hata yok; canlı gerekçe metninde "teşhis" yok | bu commit |
 | 2026-12-14 | **Faz 7B kodu:** 4 dakika tabanlı özellik; `pipeline/behavior.py` (davranış testleri); `train.py` aday ızgarası (14 aday) → eğitim kullanıcılarında (799 çapa) testleri geçen tek aday diag K = 8, kararlılık 0,988, T = 2; 4 profil; arayüz 4 kart, 2×2 profil düğmesi; 56 test. Test kullanıcılarında (984 çapa): hafif gün +15 dk 0,0 / +60 dk 0,1 puan, YouTube düşüşü %0, WhatsApp %7,5, 120. dk farkı 19,1, sıradan gün eşik altı %100, yoğun gün 2 sa %82, 5 dk sıçrama p95 14,1 | bu commit |
 | 2026-12-14 | **Faz 7B tarayıcıda (yerel, 1366×768):** Düşük + 15 dk YouTube → %0, "> 4 sa" (eskiden %1 → %96); Yoğun · az sosyal + 1 sa YouTube → %1 → %77, açıklama "Sosyal medya + video: 6 → 66 dk"; üç sekme kaydırmasız, konsolda hata yok | DESIGN Başarı 1 |
+| 2026-12-14 | **Faz 7B canlıda:** push sonrası Render 30 sn'de güncellendi; `/static/app.js` commit'le aynı (sha256); Sandbox skoru 191–206 ms; Düşük + 15 dk YouTube → %0, Yoğun · az sosyal + 1 sa YouTube → %77; konsolda hata yok | `6cd6f4b` |
+| 2026-12-20 | **Gece özelliği çıktı (K-84):** 3 özellik; adaylara varyans tabanı {1e-6, 0,05, 0,1} eklendi (42 aday). Eğitimde seçilen: diag, taban 1e-06, K = 6, kararlılık 0,971. Test kullanıcılarında (984 çapa): hafif gün +15 dk 0,0 / +60 dk 0,2 puan, YouTube düşüşü %0,1 (1 eğri), WhatsApp %9,1, 120. dk farkı 25,8, sıradan gün eşik altı %100, yoğun gün 2 sa %94,7, sıçrama p95 10,3. Canlı çizelgelerde en büyük 10 dk adımı 20,7 (eskiden 91); 56 test | bu commit |
+| 2026-12-20 | **Tarayıcıda (yerel, 1366×768):** varsayılan kullanıcı 5 (%95, uyarısız); Düşük + 15 dk YouTube → %0, güvenli süre 195 dk; Model sekmesinde 6 bileşen, 3 sütun; konsolda hata yok | DESIGN Başarı 1 |
 | 2026-12-14 | **Türkçe tarama:** üç sekmenin görünür metni, `aria-label` ve `title` değerleri tarandı. Kalan İngilizce: Sandbox ve What-If (ürün terimi, K-76), BIC (kısaltma), uygulama adları (veri) | DESIGN Başarı 5 |
 | 2026-12-14 | **Kontrast (Model sekmesi):** yeni renk çifti yok; tablo vurgusu `on-surface` / `surface-raised` 13,58:1, rozet `on-risk` / `risk-high` 5,18:1 | DESIGN Başarı 4 |
 
@@ -95,7 +98,10 @@
 | 2026-12-14 | **Sandbox sıçraması (kullanıcı bildirdi):** Düşük profil + 15 dk YouTube → %1 → %96. Test pencerelerinde risk–son 1 saat r = 0,72, risk–toplam r = 0,49; ara değer (%45–65) pencerelerin %1,2'si. "Düşük kullanım" profili 349 dk'lık bir günün 01:00'i | K-78, K-81 |
 | 2026-12-14 | **Prototipler (59 test kullanıcısı, 984 çapa):** yumuşak beklenen puan, son 1 saatsiz 5 özellik, dakika tabanlı (C1, C2), K × kovaryans × üst bileşen ızgarası, sıcaklık. Yalnızca diag K = 8, T = 2 geri düşüş dışındaki bütün testleri geçti; düşüşün tamamı WhatsApp eğrilerinde (%7,5, en büyük 79 puan), YouTube %0 | K-79, K-80 |
 | 2026-12-14 | **Render ölçümü (16,5 dk beklemeden sonra):** ilk `/api/health` 210 ms, ilk sayfa 184 ms; 5 canlı skor 97–121 ms, 5 Sandbox skoru 106–117 ms, model özeti 107 ms. Servis uykuya geçmemiş görünüyor; soğuk başlangıç bu kez ölçülemedi (Faz 1'de 17,4 s) | INTENT kriter 7 |
-| 2026-12-14 | **Dağılım dışı (yeni model):** test pencerelerinde %8 (eski %7,1). Varsayılan Canlı Akış kullanıcısı 5, gece kullanımı 171 dk sınırını aştığı için oynatmanın %47'sinde uyarılı | Kullanıcıya soruldu (K-74 varsayılanı) |
+| 2026-12-14 | **Dağılım dışı (yeni model):** test pencerelerinde %8 (eski %7,1). Varsayılan Canlı Akış kullanıcısı 5, gece kullanımı 171 dk sınırını aştığı için oynatmanın %47'sinde uyarılı | K-83 |
+| 2026-12-20 | **Gece dakikası sıfır yığılmalı:** eğitim pencerelerinin %34,4'ünde gece = 0; diag GMM'nin bir bileşeni bu değere yapıştı. Kullanıcı 158'de 00:07'de risk 0 → 91. Geçerlilik sorunu: yoğun + sosyal > 150 dk test pencerelerinde gece = 0 olan 38'inin risk medyanı %0, gece > 0 olan 789'unun %95. Varyans tabanı 4 özellikle sorunu çözmedi | K-84 |
+| 2026-12-20 | **YouTube geri düşüşü (gecesiz model):** test kullanıcılarında 984 eğrinin 1'i; kullanıcı 33, 12:00, ilk 5 dk %29 → %23 (5,2 puan), sonra %93'e çıkıyor. Eğitimde %0 | K-84 |
+| 2026-12-20 | **Dağılım dışı (gecesiz model):** test pencerelerinde %7,1 | — |
 
 ## Karar defteri — Niye böyle?
 
@@ -183,6 +189,8 @@
 | K-80 | 2026-12-14 | **WhatsApp geri düşüşü kabul edilir:** "geri düşmez" testi YouTube'da kesin, WhatsApp'ta eğrilerin ≤ %10'u (kullanıcı onayı) | Mesajlaşma toplamı artırır ama sosyal medya süresini artırmaz; pencere "yoğun sosyal medya" örüntüsünden uzaklaşır (prototipte %7,5) | TRD §3, DESIGN Akış B |
 | K-81 | 2026-12-14 | **Profiller kullanım miktarına göre, 4 profil:** Düşük < 60, Orta 120–240 dk; yoğun (> 360 dk) günler ikiye: sosyal medya < 30 dk ve > 200 dk. Her gruptan 4 özelliğin medyanına en yakın gerçek test penceresi (kullanıcı onayı, iki tur) | Eski "Düşük kullanım" risk < 30'a göre seçilmişti; aslında 349 dk'lık bir günün 01:00'i. Yalnızca toplama göre seçilen "Yüksek" 467 dk ama sosyal medyası 6 dk çıktı (risk %0,7): yoğun günlerin 767'sinde sosyal < 30 dk (risk medyanı %0,2), 761'inde > 200 dk (%95,4) | TRD §3, DESIGN Akış B |
 | K-82 | 2026-12-14 | **Teslim 7 gün uzadı** (kullanıcı); Faz 8'den önce Faz 7B eklendi | Sandbox modelin ve projenin çalışabilirliğini göstermek için kritik (kullanıcı) | ROADMAP v1.1 |
+| K-83 | 2026-12-20 | **Canlı Akış varsayılan kullanıcısı:** ısınmasız, dağılım dışı payı 0 ve riski eşiği geçen ilk kullanıcı; yoksa ısınmasız ilk kullanıcı. Canlı JSON'a `ood_share`, kullanıcı listesine `ood_share` ve `peak_risk` eklendi (kullanıcı onayı) | Eski varsayılan 5, oynatmanın %47'sinde dağılım dışı uyarısı gösteriyordu. Gecesiz modelde kural yine 5'i seçiyor (%95, uyarısız) | DESIGN Akış A |
+| K-84 | 2026-12-20 | **Gece özelliği çıktı, 3 özellik:** `total_min_24h`, `social_video_min`, `mean_session_min`. Adaylara varyans tabanı (`reg_covar` ∈ {1e-6, 0,05, 0,1}) eklendi. YouTube geri düşüş sınırı kesin 0 yerine eğrilerin ≤ %1'i (kullanıcı onayı, iki karar) | Gece dakikası sıfır yığılmalı, skor 0 → 91 sıçrıyordu. Sınır, test sonucu (1/984) görüldükten sonra gevşetildi; bu dürüstçe kayıtlı. Eğitimdeki seçim değişmedi (diag, 1e-06, K = 6; daha düşük BIC'li diag K = 8 eğitimde de > %1 düştü). Alternatif (sınır kesin, sonraki aday) test verisini seçime karıştırırdı | TRD §2, §3; DESIGN Akış A |
 
 ## Teslim kanıtı — INTENT başarı kriterleri (2026-12-14)
 
@@ -200,8 +208,8 @@
 ## Devamlılık — Kaldığımız yer
 
 **Şu an:**
-- Aşama: **Faz 7B kodu tamam** (yerelde; 56 test). Sıradaki: Faz 7B push + Render kontrolü, sonra **Faz 8**.
-- Kod: `app/` (main, api, schemas, artifacts, scoring), `pipeline/` (load, build_windows, train, export), `web/` (index, styles, app.js, vendor: Chart.js + yazı tipleri), `tests/` (44 test), `artifacts/` (model, live/, profiles). Yeniden üretim: `build_windows` → `train` → `export`.
+- Aşama: **Faz 7B tamam**, ek düzeltme: gece özelliği çıktı (K-84) ve varsayılan kullanıcı kuralı (K-83); 56 test. Bu commit'ten sonra canlıda kontrol edilecek. Sıradaki: **Faz 8** (README'yi 3 özelliğe göre güncelle, kanıt tablosu, commit).
+- Kod: `app/` (main, api, schemas, artifacts, scoring), `pipeline/` (load, build_windows, train, export), `web/` (index, styles, app.js, vendor: Chart.js + yazı tipleri), `tests/` (56 test), `artifacts/` (model, live/, profiles). Yeniden üretim: `build_windows` → `train` → `export`.
 
 **Sıradaki:**
 - Ardından **Faz 8 — Final dağıtım + teslim** (K-50): README, uçtan uca deneme, jüri deposu (açıldıysa).
@@ -258,5 +266,5 @@
 | 5 | What-If + API (canlıda < 500 ms) | ✅ | 2026-12-14 | `4e84966` + bu commit; 39 test yeşil, Render'da skor 102–182 ms |
 | 6 | Arayüz: Canlı Akış + Sandbox | ✅ | 2026-12-14 | `34391d8` + bu commit; 43 test yeşil, canlıda kontrol edildi |
 | 7 | Model sekmesi + cila | ✅ | 2026-12-14 | `1c7bcec` + bu commit; 44 test yeşil, üç sekme canlıda kontrol edildi |
-| 7B | Model revizyonu: Sandbox davranışı (K-78–K-82) | ✅ (yerel) | 2026-12-14 | bu commit; 56 test yeşil, davranış testleri test kullanıcılarında geçti |
+| 7B | Model revizyonu: Sandbox davranışı (K-78–K-84) | ✅ | 2026-12-14 → 2026-12-20 | `6cd6f4b` + bu commit (gece özelliği çıktı); 56 test yeşil, davranış testleri test kullanıcılarında geçti |
 | 8 | Final dağıtım + teslim (README, jüri deposu) | ⏳ | — | — |

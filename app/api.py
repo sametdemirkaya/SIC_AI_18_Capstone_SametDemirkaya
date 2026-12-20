@@ -70,7 +70,7 @@ def meta() -> dict:
 def live_users() -> list[dict]:
     return [
         {"user_id": u["user_id"], "day_start": iso(u["day_start"] / 60), "day_end": iso(u["day_end"] / 60),
-         "warmup": u["warmup"], "events": u["events"]}
+         "warmup": u["warmup"], "events": u["events"], "ood_share": u["ood_share"], "peak_risk": max(u["timeline"]["risk"])}
         for u in artifacts.load()["live"].values()
     ]
 

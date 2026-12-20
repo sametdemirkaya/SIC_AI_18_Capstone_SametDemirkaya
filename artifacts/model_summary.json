@@ -1,69 +1,48 @@
 {
  "covariance": "diag",
- "k": 8,
+ "k": 6,
+ "reg_covar": 1e-06,
  "temperature": 2.0,
  "bic": {
-  "2": 161756.5663136877,
-  "3": 101411.33297789379,
-  "4": 88572.38774725005,
-  "5": 73351.2157963153,
-  "6": 56278.25240203881,
-  "7": 80308.7584757352,
-  "8": 65365.94849393353
+  "2": 104659.39045378113,
+  "3": 92949.1197465964,
+  "4": 87720.28662950252,
+  "5": 84865.99068186608,
+  "6": 75351.198780286,
+  "7": 72925.07576511569,
+  "8": 71820.11361640839
  },
  "candidates": [
   {
    "covariance": "full",
+   "reg_covar": 1e-06,
    "k": 2,
-   "bic": 99261.81337415543,
+   "bic": 82995.6978286039,
    "failed": [
     "light_15",
-    "gap_120",
+    "light_60",
     "ordinary_below",
     "jump_p95"
    ]
   },
   {
    "covariance": "full",
+   "reg_covar": 1e-06,
    "k": 3,
-   "bic": 79901.61960140779,
+   "bic": 76410.55380102385,
    "failed": [
     "light_15",
-    "light_60",
-    "gap_120",
+    "drop_youtube",
+    "drop_whatsapp",
     "ordinary_below",
     "jump_p95"
    ]
   },
   {
    "covariance": "full",
+   "reg_covar": 1e-06,
    "k": 4,
-   "bic": 71402.44385361552,
-   "failed": [
-    "light_15",
-    "drop_youtube",
-    "drop_whatsapp",
-    "ordinary_below",
-    "jump_p95"
-   ]
-  },
-  {
-   "covariance": "full",
-   "k": 5,
-   "bic": 39401.862070347364,
-   "failed": [
-    "light_15",
-    "light_60",
-    "drop_youtube",
-    "drop_whatsapp",
-    "ordinary_below",
-    "jump_p95"
-   ]
-  },
-  {
-   "covariance": "full",
-   "k": 6,
-   "bic": 66941.16826116553,
+   "bic": 75130.35929995152,
    "failed": [
     "light_15",
     "light_60",
@@ -75,8 +54,9 @@
   },
   {
    "covariance": "full",
-   "k": 7,
-   "bic": 34561.469429189776,
+   "reg_covar": 1e-06,
+   "k": 5,
+   "bic": 73655.14078273422,
    "failed": [
     "drop_youtube",
     "drop_whatsapp",
@@ -85,8 +65,9 @@
   },
   {
    "covariance": "full",
-   "k": 8,
-   "bic": 29989.514667823896,
+   "reg_covar": 1e-06,
+   "k": 6,
+   "bic": 72486.23764176395,
    "failed": [
     "drop_youtube",
     "drop_whatsapp",
@@ -94,9 +75,200 @@
    ]
   },
   {
-   "covariance": "diag",
+   "covariance": "full",
+   "reg_covar": 1e-06,
+   "k": 7,
+   "bic": 65683.94710756035,
+   "failed": [
+    "drop_youtube",
+    "drop_whatsapp",
+    "heavy_120"
+   ]
+  },
+  {
+   "covariance": "full",
+   "reg_covar": 1e-06,
+   "k": 8,
+   "bic": 64359.878160520486,
+   "failed": [
+    "drop_youtube",
+    "drop_whatsapp",
+    "heavy_120"
+   ]
+  },
+  {
+   "covariance": "full",
+   "reg_covar": 0.05,
    "k": 2,
-   "bic": 161756.5663136877,
+   "bic": 125904.06782681885,
+   "failed": [
+    "light_15",
+    "light_60",
+    "drop_whatsapp",
+    "ordinary_below",
+    "jump_p95"
+   ]
+  },
+  {
+   "covariance": "full",
+   "reg_covar": 0.05,
+   "k": 3,
+   "bic": 120212.31649465361,
+   "failed": [
+    "light_15",
+    "light_60",
+    "drop_youtube",
+    "drop_whatsapp",
+    "ordinary_below",
+    "jump_p95"
+   ]
+  },
+  {
+   "covariance": "full",
+   "reg_covar": 0.05,
+   "k": 4,
+   "bic": 117889.89786988715,
+   "failed": [
+    "light_15",
+    "light_60",
+    "drop_youtube",
+    "drop_whatsapp",
+    "heavy_120",
+    "jump_p95"
+   ]
+  },
+  {
+   "covariance": "full",
+   "reg_covar": 0.05,
+   "k": 5,
+   "bic": 116814.25992891294,
+   "failed": [
+    "light_15",
+    "light_60",
+    "drop_youtube",
+    "drop_whatsapp",
+    "heavy_120",
+    "jump_p95"
+   ]
+  },
+  {
+   "covariance": "full",
+   "reg_covar": 0.05,
+   "k": 6,
+   "bic": 116611.40727907779,
+   "failed": [
+    "drop_youtube",
+    "heavy_120"
+   ]
+  },
+  {
+   "covariance": "full",
+   "reg_covar": 0.05,
+   "k": 7,
+   "bic": 115984.66409024307,
+   "failed": [
+    "light_15",
+    "light_60",
+    "drop_youtube",
+    "heavy_120",
+    "jump_p95"
+   ]
+  },
+  {
+   "covariance": "full",
+   "reg_covar": 0.05,
+   "k": 8,
+   "bic": 115340.3191327034,
+   "failed": [
+    "drop_youtube",
+    "heavy_120"
+   ]
+  },
+  {
+   "covariance": "full",
+   "reg_covar": 0.1,
+   "k": 2,
+   "bic": 129864.87196674378,
+   "failed": [
+    "light_15",
+    "light_60",
+    "drop_whatsapp",
+    "ordinary_below",
+    "jump_p95"
+   ]
+  },
+  {
+   "covariance": "full",
+   "reg_covar": 0.1,
+   "k": 3,
+   "bic": 126015.1207077387,
+   "failed": [
+    "light_15",
+    "light_60",
+    "drop_youtube",
+    "drop_whatsapp",
+    "ordinary_below",
+    "jump_p95"
+   ]
+  },
+  {
+   "covariance": "full",
+   "reg_covar": 0.1,
+   "k": 4,
+   "bic": 125666.56305880629,
+   "failed": [
+    "light_15",
+    "light_60",
+    "drop_whatsapp"
+   ]
+  },
+  {
+   "covariance": "full",
+   "reg_covar": 0.1,
+   "k": 5,
+   "bic": 124233.95366055364,
+   "failed": [
+    "light_60",
+    "drop_youtube",
+    "heavy_120"
+   ]
+  },
+  {
+   "covariance": "full",
+   "reg_covar": 0.1,
+   "k": 6,
+   "bic": 123782.23641228507,
+   "failed": [
+    "heavy_120"
+   ]
+  },
+  {
+   "covariance": "full",
+   "reg_covar": 0.1,
+   "k": 7,
+   "bic": 123432.01639160543,
+   "failed": [
+    "light_60",
+    "drop_youtube",
+    "heavy_120",
+    "jump_p95"
+   ]
+  },
+  {
+   "covariance": "full",
+   "reg_covar": 0.1,
+   "k": 8,
+   "bic": 123943.96806395572,
+   "failed": [
+    "drop_youtube",
+    "heavy_120"
+   ]
+  },
+  {
+   "covariance": "diag",
+   "reg_covar": 1e-06,
+   "k": 2,
+   "bic": 104659.39045378113,
    "failed": [
     "light_15",
     "light_60",
@@ -106,8 +278,59 @@
   },
   {
    "covariance": "diag",
+   "reg_covar": 1e-06,
    "k": 3,
-   "bic": 101411.33297789379,
+   "bic": 92949.1197465964,
+   "failed": [
+    "light_60",
+    "drop_whatsapp",
+    "ordinary_below"
+   ]
+  },
+  {
+   "covariance": "diag",
+   "reg_covar": 1e-06,
+   "k": 4,
+   "bic": 87720.28662950252,
+   "failed": []
+  },
+  {
+   "covariance": "diag",
+   "reg_covar": 1e-06,
+   "k": 5,
+   "bic": 84865.99068186608,
+   "failed": []
+  },
+  {
+   "covariance": "diag",
+   "reg_covar": 1e-06,
+   "k": 6,
+   "bic": 75351.198780286,
+   "failed": []
+  },
+  {
+   "covariance": "diag",
+   "reg_covar": 1e-06,
+   "k": 7,
+   "bic": 72925.07576511569,
+   "failed": [
+    "gap_120"
+   ]
+  },
+  {
+   "covariance": "diag",
+   "reg_covar": 1e-06,
+   "k": 8,
+   "bic": 71820.11361640839,
+   "failed": [
+    "drop_youtube"
+   ]
+  },
+  {
+   "covariance": "diag",
+   "reg_covar": 0.05,
+   "k": 2,
+   "bic": 141484.7760679309,
    "failed": [
     "light_15",
     "light_60",
@@ -118,53 +341,128 @@
   },
   {
    "covariance": "diag",
-   "k": 4,
-   "bic": 88572.38774725005,
+   "reg_covar": 0.05,
+   "k": 3,
+   "bic": 130357.50129464827,
    "failed": [
-    "jump_p95"
+    "light_60",
+    "drop_whatsapp"
    ]
   },
   {
    "covariance": "diag",
+   "reg_covar": 0.05,
+   "k": 4,
+   "bic": 126917.41549973762,
+   "failed": [
+    "light_60"
+   ]
+  },
+  {
+   "covariance": "diag",
+   "reg_covar": 0.05,
    "k": 5,
-   "bic": 73351.2157963153,
+   "bic": 122500.92894005157,
+   "failed": []
+  },
+  {
+   "covariance": "diag",
+   "reg_covar": 0.05,
+   "k": 6,
+   "bic": 121312.08239047579,
    "failed": [
     "drop_youtube",
-    "jump_p95"
+    "drop_whatsapp"
    ]
   },
   {
    "covariance": "diag",
-   "k": 6,
-   "bic": 56278.25240203881,
-   "failed": [
-    "jump_p95"
-   ]
-  },
-  {
-   "covariance": "diag",
+   "reg_covar": 0.05,
    "k": 7,
-   "bic": 80308.7584757352,
+   "bic": 119856.6578816236,
+   "failed": []
+  },
+  {
+   "covariance": "diag",
+   "reg_covar": 0.05,
+   "k": 8,
+   "bic": 119010.18911889609,
+   "failed": []
+  },
+  {
+   "covariance": "diag",
+   "reg_covar": 0.1,
+   "k": 2,
+   "bic": 143517.71671539303,
    "failed": [
+    "light_15",
+    "light_60",
+    "gap_120",
+    "ordinary_below",
     "jump_p95"
    ]
   },
   {
    "covariance": "diag",
-   "k": 8,
-   "bic": 65365.94849393353,
+   "reg_covar": 0.1,
+   "k": 3,
+   "bic": 134084.4773205621,
+   "failed": [
+    "light_60",
+    "drop_whatsapp"
+   ]
+  },
+  {
+   "covariance": "diag",
+   "reg_covar": 0.1,
+   "k": 4,
+   "bic": 131464.79611087858,
+   "failed": [
+    "light_60"
+   ]
+  },
+  {
+   "covariance": "diag",
+   "reg_covar": 0.1,
+   "k": 5,
+   "bic": 128496.07820345444,
+   "failed": [
+    "light_60"
+   ]
+  },
+  {
+   "covariance": "diag",
+   "reg_covar": 0.1,
+   "k": 6,
+   "bic": 127578.9211824475,
    "failed": []
+  },
+  {
+   "covariance": "diag",
+   "reg_covar": 0.1,
+   "k": 7,
+   "bic": 127063.63249497737,
+   "failed": []
+  },
+  {
+   "covariance": "diag",
+   "reg_covar": 0.1,
+   "k": 8,
+   "bic": 126902.48243549305,
+   "failed": [
+    "heavy_120"
+   ]
   }
  ],
  "behavior_train": {
-  "light_15": 0.0020718469839585214,
-  "light_60": 0.17681398402642065,
+  "light_15": 0.002645148539207152,
+  "light_60": 0.3510781424225098,
   "drop_youtube": 0.0,
-  "drop_whatsapp": 0.056320400500625784,
-  "gap_120": 15.482635461590972,
+  "drop_whatsapp": 0.08135168961201501,
+  "gap_120": 24.08251186702651,
   "ordinary_below": 1.0,
-  "heavy_120": 82.95226736145557,
-  "jump_p95": 14.066606658264204,
+  "heavy_120": 93.25961434813263,
+  "jump_p95": 9.60577870781747,
   "anchors": {
    "all": 799,
    "light": 194,
@@ -172,174 +470,125 @@
    "heavy": 135
   }
  },
- "high_component": 3,
+ "high_component": 2,
  "profiles": [
   {
    "component": 0,
    "high_risk": false,
-   "window_share": 0.06908981676179032,
-   "risk_index": 0.48537352454263527,
+   "window_share": 0.13737859216982076,
+   "risk_index": 0.21461889038764936,
    "z_means": {
-    "total_min_24h": 0.5118148690155395,
-    "social_video_min": -0.2803692881489222,
-    "night_min": 1.0599810248354087,
-    "mean_session_min": 0.6500674924685149
+    "total_min_24h": 0.29083614250359363,
+    "social_video_min": -0.19223933363417453,
+    "mean_session_min": 0.545259862293529
    },
    "raw_means": {
-    "total_min_24h": 268.63204106353226,
-    "social_video_min": 16.801400965884113,
-    "night_min": 74.79030193157926,
-    "mean_session_min": 18.57891485901777
+    "total_min_24h": 225.1200801760295,
+    "social_video_min": 17.40502915440301,
+    "mean_session_min": 17.632303097102977
    }
   },
   {
    "component": 1,
    "high_risk": false,
-   "window_share": 0.1878942625413037,
-   "risk_index": 0.5165812475730063,
+   "window_share": 0.1594072293982177,
+   "risk_index": -0.6599054819617408,
    "z_means": {
-    "total_min_24h": 0.446676649616201,
-    "social_video_min": 0.6787609747898031,
-    "night_min": 0.8547609528216792,
-    "mean_session_min": 0.08612641306434182
+    "total_min_24h": -0.8105642961549523,
+    "social_video_min": -0.4473442246379671,
+    "mean_session_min": -0.721807925092303
    },
    "raw_means": {
-    "total_min_24h": 237.6840127930611,
-    "social_video_min": 77.75999644856087,
-    "night_min": 46.65635935887059,
-    "mean_session_min": 11.005649093352096
+    "total_min_24h": 59.32481155983621,
+    "social_video_min": 13.151627931883091,
+    "mean_session_min": 5.547477014625031
    }
   },
   {
    "component": 2,
-   "high_risk": false,
-   "window_share": 0.08481025332932812,
-   "risk_index": -1.536738061478363,
+   "high_risk": true,
+   "window_share": 0.19104836287173324,
+   "risk_index": 1.1046801105330486,
    "z_means": {
-    "total_min_24h": -1.8175934702259176,
-    "social_video_min": -1.3590235571517264,
-    "night_min": -1.0551214052146547,
-    "mean_session_min": -1.9152138133211534
+    "total_min_24h": 1.2008245445958554,
+    "social_video_min": 1.182554305449789,
+    "mean_session_min": 0.9306614815535016
    },
    "raw_means": {
-    "total_min_24h": 0.8621507292105393,
-    "social_video_min": 0.0004033846505769169,
-    "night_min": 0.08021448296632226,
-    "mean_session_min": 0.6702021073142466
+    "total_min_24h": 427.026860590948,
+    "social_video_min": 168.71702480986147,
+    "mean_session_min": 19.993735923416676
    }
   },
   {
    "component": 3,
-   "high_risk": true,
-   "window_share": 0.14944427756082906,
-   "risk_index": 1.1285776710458668,
+   "high_risk": false,
+   "window_share": 0.08961650145188746,
+   "risk_index": -1.6817873461897668,
    "z_means": {
-    "total_min_24h": 1.2450077295152526,
-    "social_video_min": 1.1965319633072562,
-    "night_min": 1.1100831435620533,
-    "mean_session_min": 0.9626878477989048
+    "total_min_24h": -1.8029780497236818,
+    "social_video_min": -1.359167131406519,
+    "mean_session_min": -1.8832168574391
    },
    "raw_means": {
-    "total_min_24h": 441.2385762173414,
-    "social_video_min": 173.294438862541,
-    "night_min": 77.23409826853991,
-    "mean_session_min": 20.475410337171937
+    "total_min_24h": 1.0628119189916543,
+    "social_video_min": 0.0,
+    "mean_session_min": 0.7229058856529177
    }
   },
   {
    "component": 4,
    "high_risk": false,
-   "window_share": 0.24617002102733554,
-   "risk_index": -0.319455608856884,
+   "window_share": 0.2944327625913688,
+   "risk_index": 0.3402979558496911,
    "z_means": {
-    "total_min_24h": -0.20040241050152735,
-    "social_video_min": -0.054578857777382445,
-    "night_min": -1.0947764451411626,
-    "mean_session_min": 0.07193527799253611
+    "total_min_24h": 0.3319432990594543,
+    "social_video_min": 0.6365461819803941,
+    "mean_session_min": 0.052404386509224854
    },
    "raw_means": {
-    "total_min_24h": 155.77353060994662,
-    "social_video_min": 46.11006711466885,
-    "night_min": 0.0,
-    "mean_session_min": 12.35531371490216
+    "total_min_24h": 215.86636059825184,
+    "social_video_min": 72.81294847928434,
+    "mean_session_min": 10.71710324595833
    }
   },
   {
    "component": 5,
    "high_risk": false,
-   "window_share": 0.05036547511765295,
-   "risk_index": 0.10439408564834285,
+   "window_share": 0.12811655151697207,
+   "risk_index": -0.6603175867982755,
    "z_means": {
-    "total_min_24h": 0.4477824950165161,
-    "social_video_min": 0.4945240481277931,
-    "night_min": -0.7300362805031905,
-    "mean_session_min": 0.2053060799522527
+    "total_min_24h": -0.6028156151415518,
+    "social_video_min": -1.3591697882603808,
+    "mean_session_min": -0.018967356992893702
    },
    "raw_means": {
-    "total_min_24h": 243.23641484794734,
-    "social_video_min": 68.3422962250762,
-    "night_min": 0.9988237240279527,
-    "mean_session_min": 12.365975358355337
-   }
-  },
-  {
-   "component": 6,
-   "high_risk": false,
-   "window_share": 0.10463602683488535,
-   "risk_index": -0.33214894999975675,
-   "z_means": {
-    "total_min_24h": -0.5582763952042998,
-    "social_video_min": -0.31660336455903415,
-    "night_min": 0.14286774476795477,
-    "mean_session_min": -0.5965837850036476
-   },
-   "raw_means": {
-    "total_min_24h": 85.80114035218882,
-    "social_video_min": 16.216251994255913,
-    "night_min": 14.086881978114684,
-    "mean_session_min": 6.263517966760411
-   }
-  },
-  {
-   "component": 7,
-   "high_risk": false,
-   "window_share": 0.10758986682687494,
-   "risk_index": -0.6102256902467528,
-   "z_means": {
-    "total_min_24h": -0.6669628807279038,
-    "social_video_min": -1.3591697872715178,
-    "night_min": -0.2030087352731582,
-    "mean_session_min": -0.21176135771443133
-   },
-   "raw_means": {
-    "total_min_24h": 83.0233907244212,
+    "total_min_24h": 94.61007555106006,
     "social_video_min": 0.0,
-    "night_min": 16.438017681835625,
-    "mean_session_min": 10.178278012483261
+    "mean_session_min": 11.992597891169932
    }
   }
  ],
  "overall_raw_means": {
   "total_min_24h": 197.74075715295274,
   "social_video_min": 58.1591719242966,
-  "night_min": 28.775573245421743,
   "mean_session_min": 11.883080330683812
  },
- "rationale": "Yüksek risk bileşeni eğitim pencerelerinin %15'ini kapsıyor ve dört özelliğin hepsinde genel ortalamanın üzerinde. En belirgin farklar son 24 saatteki toplam kullanımda (441 dk; genel 198 dk), sosyal medya + video süresinde (173 dk; genel 58 dk) ve gece kullanımında (77 dk; genel 29 dk). Bu bileşen gün boyu yoğun, uzun oturumlu ve sosyal medya/video ağırlıklı bir kullanım örüntüsünü temsil ediyor.",
- "bic_note": "Seçim kuralı: Sandbox davranış testlerini geçen adaylar arasında BIC en düşük olan (diag kovaryans, K = 8). BIC'i daha düşük 4 aday davranış testlerinden kaldı.",
+ "rationale": "Yüksek risk bileşeni eğitim pencerelerinin %19'ini kapsıyor ve üç özelliğin hepsinde genel ortalamanın üzerinde. En belirgin farklar son 24 saatteki toplam kullanımda (427 dk; genel 198 dk), sosyal medya + video süresinde (169 dk; genel 58 dk) ve ortalama oturum süresinde (20 dk; genel 12 dk). Bu bileşen gün boyu yoğun, uzun oturumlu ve sosyal medya/video ağırlıklı bir kullanım örüntüsünü temsil ediyor.",
+ "bic_note": "Seçim kuralı: Sandbox davranış testlerini geçen adaylar arasında BIC en düşük olan (diag kovaryans, taban 1e-06, K = 6). BIC'i daha düşük 7 aday davranış testlerinden kaldı.",
  "stability": {
-  "score": 0.9876588099542791,
+  "score": 0.9707303554693404,
   "pairs": [
-   0.9977034120734908,
-   0.9826115485564304,
-   0.9803149606299213,
-   0.9957460732984293,
-   0.9848733969089115,
-   0.9825715225254851,
-   0.9941080196399346,
-   0.9976627712854758,
-   0.9816453621763356,
-   0.9793510324483776
+   0.9502596337797212,
+   0.9959896877685477,
+   0.9533863449410475,
+   0.9997124784358827,
+   0.9540858157966657,
+   0.9961748633879781,
+   0.9505329324952173,
+   0.9572251165341377,
+   0.9962761386422229,
+   0.9536605429119824
   ],
   "seeds": [
    0,
@@ -352,8 +601,9 @@
   "attempts": [
    {
     "covariance": "diag",
-    "k": 8,
-    "stability": 0.9876588099542791
+    "reg_covar": 1e-06,
+    "k": 6,
+    "stability": 0.9707303554693404
    }
   ]
  },
@@ -365,10 +615,10 @@
   "test_windows": 12884
  },
  "evaluation": {
-  "high_share_train": 0.1391308701311705,
-  "high_share_test": 0.1161130083824899,
-  "ood_share_train": 0.04135375988785421,
-  "ood_share_test": 0.08250543309531201,
+  "high_share_train": 0.17527786121958547,
+  "high_share_test": 0.13543930456380007,
+  "ood_share_train": 0.03474516871933513,
+  "ood_share_test": 0.07132877988202421,
   "test_usage_bands": {
    "low_lt_60": 3614,
    "mid_120_240": 3427,

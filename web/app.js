@@ -5,10 +5,9 @@
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 
-const FEATURES = [ // modelin 4 özelliği, hepsi dakika (K-78)
+const FEATURES = [ // modelin 3 özelliği, hepsi dakika (K-78, K-84)
   { key: "total_min_24h", label: "Son 24 saatte toplam", unit: "dk", digits: 0 },
   { key: "social_video_min", label: "Sosyal medya + video", unit: "dk", digits: 0 },
-  { key: "night_min", label: "Gece kullanımı", unit: "dk", digits: 0 },
   { key: "mean_session_min", label: "Ortalama oturum", unit: "dk", digits: 1 },
 ];
 const BAND_LABEL = { low: "Düşük", mid: "Orta", high: "Yüksek" };
@@ -356,7 +355,9 @@ async function initLive() {
     opt.textContent = `Test kullanıcısı ${u.user_id}${u.warmup ? " · ısınma" : ""}`;
     sel.append(opt);
   }
-  const first = L.users.find((u) => !u.warmup) || L.users[0];
+  // Varsayılan (K-83): ısınmasız, uyarısız ve riski eşiği geçen ilk kullanıcı; yoksa ısınmasız ilk kullanıcı
+  const first = L.users.find((u) => !u.warmup && u.ood_share === 0 && u.peak_risk >= state.threshold) ||
+    L.users.find((u) => !u.warmup) || L.users[0];
   sel.value = first.user_id;
   buildFeatureCards("live");
   await loadLiveUser(first.user_id);

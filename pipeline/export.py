@@ -58,7 +58,7 @@ def export_live(inter: pd.DataFrame, model: dict, test_users: list[int]) -> list
         keep = np.flatnonzero((start < day_end) & ((start >= day_start - DAY_MIN) | (end > day_start - DAY_MIN)))
         anchors = day_start + TIMELINE_STEP_MIN * np.arange(DAY_MIN // TIMELINE_STEP_MIN + 1)
         X = np.array([compute_features(start, end, social, t) for t in anchors])
-        risk, _ = predict_risk(model, X)
+        risk, ood = predict_risk(model, X)
         out.append({
             "user_id": int(user_id),
             "warmup": bool(warmup),
@@ -66,6 +66,7 @@ def export_live(inter: pd.DataFrame, model: dict, test_users: list[int]) -> list
             "day_start": int(round(day_start * 60)),
             "day_end": int(round(day_end * 60)),
             "events": int(((start[keep] >= day_start)).sum()),
+            "ood_share": round(float(ood.mean()), 3),  # dağılım dışı uyarılı çizelge adımlarının payı (K-83)
             "interactions": rows_for(df, start, end, keep),
             "timeline": {"step_min": TIMELINE_STEP_MIN, "risk": [round(float(r), 1) for r in risk]},
         })

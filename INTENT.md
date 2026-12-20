@@ -1,7 +1,7 @@
 # INTENT — Dijital Bağımlılık Risk Tahmini ve Güvenli Ekran Süresi Bütçesi
 
 > Niyet sözleşmesi. Plan ve koddan önce yazılır; tüm tasarım ve görev kararları buna referans verir.
-> Durum: **ONAYLANDI v1.1** (v1.1: model seçimi Sandbox davranış testleriyle sınırlandı, Faz 7B, K-78–K-81)
+> Durum: **ONAYLANDI v1.2** (v1.1: model seçimi Sandbox davranış testleriyle sınırlandı, Faz 7B, K-78–K-81; v1.2: gece kullanımı özelliği çıktı, K-84)
 
 ## Bağlam
 
@@ -48,7 +48,7 @@ Kullanıcının uygulama kullanım akışından **her an**, yüksek riskli kulla
 
 | Risk | Azaltma planı |
 |---|---|
-| Etiket yok, bu yüzden "yüksek risk" bileşeni öznel yorumlanabilir | Bileşen profillerini (toplam kullanım, sosyal medya + video süresi, gece kullanımı, oturum süresi) raporlamak; literatürle eşleştirmek; farklı başlangıç tohumlarında (seed) kararlılığı kontrol etmek |
+| Etiket yok, bu yüzden "yüksek risk" bileşeni öznel yorumlanabilir | Bileşen profillerini (toplam kullanım, sosyal medya + video süresi, oturum süresi) raporlamak; literatürle eşleştirmek; farklı başlangıç tohumlarında (seed) kararlılığı kontrol etmek |
 | Kayıt süreleri çok farklı (medyan 4,8 gün; 32 kullanıcıda < 1 gün) | Test kullanıcısı için en az 24 saatlik veri şartı koymak; pencere dolmadan üretilen skoru "ısınma" olarak işaretlemek |
 | Saat dilimi belirsiz (gece 00–03 yoğun, sabah 09 en düşük) | Veri keşfinde (EDA) zaman damgalarının UTC olup olmadığını doğrulamak; gece kullanım özelliğini buna göre tanımlamak |
 | Skor birkaç dakikalık kullanımla keskin sıçrayabilir (Faz 7B'de görüldü) | Dakika tabanlı özellikler, olasılık yumuşatma ve otomatik Sandbox davranış testleri (TRD §3, §6) |

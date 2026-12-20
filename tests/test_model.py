@@ -41,7 +41,8 @@ def test_chosen_candidate_is_bic_minimum_among_passing(summary, model):
     passing = [c for c in summary["candidates"] if not c["failed"]]
     best = min(passing, key=lambda c: c["bic"])
     if len(summary["stability"]["attempts"]) == 1:
-        assert (summary["covariance"], summary["k"]) == (best["covariance"], best["k"])
+        chosen = (summary["covariance"], summary["reg_covar"], summary["k"])
+        assert chosen == (best["covariance"], best["reg_covar"], best["k"])
     assert model["gmm"].n_components == summary["k"] and model["gmm"].covariance_type == summary["covariance"]
     assert model["temperature"] == summary["temperature"] == 2.0
 

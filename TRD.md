@@ -1,7 +1,7 @@
 # TRD — Teknik Gereksinimler
 
 > Nasıl yapılacak? `INTENT.md` (ne ve neden) ile `DESIGN.md` (arayüz ve deneyim) kararlarının teknik karşılığı. Çelişkide teknik ayrıntıda **TRD.md** kazanır; kapsamda INTENT, arayüzde DESIGN kazanır (CLAUDE.md → Çelişki sırası).
-> Durum: **ONAYLANDI v1.1** (v1.1: Faz 7B model revizyonu — 4 dakika tabanlı özellik, davranış testli seçim, sıcaklıklı skor, kullanım miktarına göre profiller; K-78–K-81) · Kaynak: INTENT v1.1, DESIGN v1.4, CLAUDE v1.2, MEMORY v1.0
+> Durum: **ONAYLANDI v1.2** (v1.1: Faz 7B model revizyonu — 4 dakika tabanlı özellik, davranış testli seçim, sıcaklıklı skor, kullanım miktarına göre profiller; K-78–K-81. v1.2: gece özelliği çıktı, 3 özellik; adaylara varyans tabanı eklendi; YouTube geri düşüşü ≤ %1; K-84) · Kaynak: INTENT v1.2, DESIGN v1.5, CLAUDE v1.2, MEMORY v1.0
 
 ## 1. Sistem Mimarisi
 
@@ -54,10 +54,10 @@ Dockerfile · .dockerignore · requirements.txt (sunucu) · requirements-dev.txt
 |---|---|---|
 | `total_min_24h` | Penceredeki toplam kullanım dakikası. "Güvenli ekran süresi" kavramıyla doğrudan bağlantılı | dk |
 | `social_video_min` | `social_video` kategorisindeki kullanım dakikası (K-16) | dk |
-| `night_min` | 00:00–06:00 (yerel saat) arasındaki kullanım dakikası | dk |
 | `mean_session_min` | Penceredeki oturumların ortalama süresi | dk |
 
 - **Dakika, oran değil (K-78):** Eklenen kullanım diğer özellikleri seyreltmez (oranda, ör. gece oranı, her yeni dakika değeri düşürüyordu) ve kesintisiz kullanımda toplam azalmaz. Oranlar ve son 1 saatlik aktivite, birkaç dakikalık kullanımla skoru keskin sıçratıyordu; Faz 7B'de modelden çıkarıldı.
+- **Gece dakikası yok (K-84):** Eğitim pencerelerinin %34'ünde gece kullanımı 0'dı. Bir bileşen bu sıfır değerine yapışıyor, gece başlarken skor 0'dan 91'e sıçrıyordu. Ayrıca gece kullanımı 0 olan yoğun sosyal medya günleri düşük riskli çıkıyordu.
 - Pencerede hiç kullanım yoksa bütün özellikler 0'dır.
 - Pencerenin kenarına taşan etkileşimlerin yalnızca pencere içinde kalan kısmı sayılır.
 
@@ -71,20 +71,20 @@ Dockerfile · .dockerignore · requirements.txt (sunucu) · requirements-dev.txt
 **Ön işleme:** Özellikler Yeo-Johnson dönüşümünden geçer ve standartlaştırılır (`standardize=True`). Ardından eğitim dağılımının %1 ve %99 yüzdelik değerlerine kırpılır. Kırpılan bir özellik varsa yanıtta `ood=true` döner ve arayüzde "dağılım dışı" uyarısı gösterilir.
 
 **GMM eğitimi ve seçim (K-79):**
-- Adaylar: `GaussianMixture(covariance_type ∈ {"full", "diag"}, K = 2 … 8, n_init=5, random_state=42)`.
+- Adaylar: `GaussianMixture(covariance_type ∈ {"full", "diag"}, reg_covar ∈ {1e-6, 0.05, 0.1}, K = 2 … 8, n_init=5, random_state=42)`. Varyans tabanı (`reg_covar`), bir bileşenin tek bir değere yapışmasını engelleyen seçenektir (K-84).
 - Her aday önce **davranış testlerinden** geçer (aşağıda). Testler yalnızca **eğitim kullanıcılarının** pencerelerinde çalışır: kullanıcı başına en fazla 4 rastgele çapa (`random_state=42`).
-- Testleri geçen adaylar arasında **BIC'i en düşük** olan seçilir. Seçilen kovaryans türünün bütün K değerleri için BIC, Model sekmesine gönderilir.
+- Testleri geçen adaylar arasında **BIC'i en düşük** olan seçilir. Seçilen kovaryans türü ve varyans tabanının bütün K değerleri için BIC, Model sekmesine gönderilir.
 - Hiçbir aday geçmezse eğitim durur ve adayların sonuçları kullanıcıya sunulur.
 
 **Davranış testleri** (her çapada devam eden uygulama YouTube ve WhatsApp için 49 noktalı What-If eğrisi; eşik %70):
 1. **Hafif gün** (toplam < 60 dk): +15 dk YouTube riski ortalama ≤ 5 puan, +60 dk ≤ 15 puan artırır.
-2. **Geri düşüş:** YouTube eğrilerinin hiçbirinde risk, önceki en yüksek değerinin 5 puandan fazla altına inmez. WhatsApp'ta bu, eğrilerin ≤ %10'unda olabilir (K-80).
+2. **Geri düşüş:** Risk, önceki en yüksek değerinin 5 puandan fazla altına inmez. YouTube'da bu, eğrilerin ≤ %1'inde (K-84), WhatsApp'ta ≤ %10'unda olabilir (K-80).
 3. **Uygulama farkı:** 120. dakikada YouTube riski WhatsApp'tan ortalama ≥ 10 puan yüksektir.
 4. **Gün yoğunluğu:** Sıradan günlerin (120–240 dk) ≥ %90'ı başlangıçta %70'in altındadır. Yoğun günlerde (> 360 dk) 2 saat YouTube sonrası ortalama risk ≥ %70'tir. 5 dakikalık adımdaki en büyük sıçramanın %95'lik dilimi ≤ 15 puandır.
 
 **Yüksek risk bileşeni:**
 - Her bileşenin ortalaması (standart ölçekte) alınır.
-- Bileşenin **risk indeksi** = 4 özelliğin z-ortalamalarının ortalaması.
+- Bileşenin **risk indeksi** = 3 özelliğin z-ortalamalarının ortalaması.
 - İndeksi en yüksek bileşen "yüksek risk" sayılır.
 - Gerekçe metni ve bileşen profilleri (ham birimde ortalamalar ve pencere payı) `model_summary.json` dosyasına yazılır.
 
@@ -141,14 +141,14 @@ Dockerfile · .dockerignore · requirements.txt (sunucu) · requirements-dev.txt
 {
   "time": "2018-01-17T21:40:00", "risk": 63.4,
   "features": {"total_min_24h": 312.0, "social_video_min": 221.5,
-               "night_min": 37.4, "mean_session_min": 6.4},
+               "mean_session_min": 6.4},
   "whatif": {"step_min": 5, "curve": [63.4, 65.0, 67.8, 70.6, ...]},
   "warmup": false, "ood": false, "current_app": "Instagram"
 }
 ```
 
 - Renk bandı ve güvenli süre, yanıttaki eğri ve eşikten **tarayıcıda** hesaplanır. Böylece eşik değişince sunucuya istek gitmez.
-- `features` alanında **4 özellik** bulunur.
+- `features` alanında **3 özellik** bulunur.
 
 ## 5. Paketleme ve Canlıya Alma
 
@@ -181,7 +181,7 @@ Dockerfile · .dockerignore · requirements.txt (sunucu) · requirements-dev.txt
 |---|---|
 | `test_split.py` | Eğitim ve test kullanıcı kümeleri **kesişmez**. `meta.json` içindeki eğitim kullanıcıları, dönüştürücü ve GMM'nin eğitildiği pencerelerin kullanıcılarıyla birebir aynıdır (**0 sızıntı**) |
 | `test_load.py` (slow) | Tar ve gz okuması: 3.658.589 satır, 292 kullanıcı, ilk satır `0 · 1 · 2018-01-16 06:01:05 · Minesweeper…`; Broken olayları atılır |
-| `test_features.py` | Elle kurulmuş etkileşimlerle her özellik beklenen değeri verir. Pencere kenarındaki kırpma, gece aralığı, boş pencere (0) ve 60 dk kırpma doğru çalışır; eklenen kullanım diğer özellikleri seyreltmez; What-If boyunca toplam azalmaz |
+| `test_features.py` | Elle kurulmuş etkileşimlerle her özellik beklenen değeri verir. Pencere kenarındaki kırpma, boş pencere (0) ve 60 dk kırpma doğru çalışır; eklenen kullanım diğer özellikleri seyreltmez; What-If boyunca toplam azalmaz |
 | `test_whatif.py` | `risk(0) ≥ θ` ise 0; ilk eşik geçişi doğru `m`; hiç ulaşılmazsa `null`; eşik değişince sonuç tutarlı; sosyal medya/video uygulaması riski WhatsApp ve Chrome'dan **daha hızlı** artırır (K-16) |
 | `test_model.py` | Risk 0–100 aralığında; seçilen aday, davranış testlerini geçenler arasında BIC minimumu; kararlılık ≥ 0,80; artefaktlar yüklenebiliyor |
 | `test_sandbox_behavior.py` | §3'teki 4 davranış testi, **test kullanıcılarının** replay günlerinde (saatlik çapalar) geçer; hazır profiller kullanım aralıklarına düşer |

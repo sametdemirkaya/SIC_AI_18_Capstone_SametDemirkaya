@@ -53,7 +53,9 @@ def test_meta_lists_six_apps_and_threshold():
 
 def test_live_users_and_replay_day(user):
     users = client.get("/api/live/users").json()
-    assert len(users) >= 1 and {"user_id", "day_start", "day_end", "warmup", "events"} <= set(user)
+    assert len(users) >= 1 and {"user_id", "day_start", "day_end", "warmup", "events", "ood_share", "peak_risk"} <= set(user)
+    # K-83: Canlı Akış'ın açılışı için ısınmasız, uyarısız ve eşiği geçen en az bir kullanıcı var
+    assert any(not u["warmup"] and u["ood_share"] == 0 and u["peak_risk"] >= 70 for u in users)
     body = client.get(f"/api/live/{user['user_id']}").json()
     assert len(body["timeline"]["risk"]) == 145 and body["timeline"]["step_min"] == 10
     assert all(user["day_start"] <= e["start"] < user["day_end"] for e in body["events"])

@@ -50,7 +50,8 @@ def test_selection_used_training_users_only():
     """Seçim ölçütleri eğitimde hesaplandı ve seçilen aday bütün testleri geçti (K-79)."""
     summary = json.loads((ARTIFACTS / "model_summary.json").read_text(encoding="utf-8"))
     assert behavior.failures(summary["behavior_train"]) == []
-    chosen = next(c for c in summary["candidates"] if (c["covariance"], c["k"]) == (summary["covariance"], summary["k"]))
+    key = ("covariance", "reg_covar", "k")
+    chosen = next(c for c in summary["candidates"] if all(c[f] == summary[f] for f in key))
     assert chosen["failed"] == []
 
 
@@ -61,3 +62,10 @@ def test_profiles_fall_in_their_usage_ranges():
     assert profiles["heavy_other"]["total_min"] > 360 and profiles["heavy_social"]["total_min"] > 360
     # aynı yoğunlukta sosyal medya ağırlıklı gün riskli, az sosyal gün değil (Sandbox anlatısı)
     assert profiles["heavy_social"]["risk"] >= 70 > profiles["heavy_other"]["risk"]
+
+
+def test_live_timelines_have_no_sudden_jumps():
+    """K-84: gece özelliği varken sıfır gece dakikasında 0 → 91 sıçrama vardı; 10 dk'lık adımda 30 puandan büyük sıçrama olmamalı."""
+    for user in artifacts.load()["live"].values():
+        step = np.abs(np.diff(user["timeline"]["risk"]))
+        assert step.max() < 30, f"kullanıcı {user['user_id']}: {step.max():.1f} puan"

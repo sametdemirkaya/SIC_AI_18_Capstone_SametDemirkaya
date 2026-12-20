@@ -136,7 +136,7 @@ components:
 # DESIGN — Dijital Risk Paneli
 
 > Ürünün tasarım sözleşmesi. Önce neden, sonra ne. Her karar gerekçesiyle buraya işlenir. CLAUDE.md ile çelişirse **DESIGN.md kazanır**.
-> Kaynak: INTENT.md v1.0 · Format: Google Labs `design.md` (alpha) · Durum: **ONAYLANDI v1.3** (v1.1: özellik kartları 5 → 6, bkz. MEMORY K-34; v1.2: linter yerine elle kontrast kontrolü, K-47; v1.3: alt bilgi metni ve sıçrama açıklaması, K-71, K-72; v1.4: 4 özellik kartı ve kullanım miktarına göre profiller, K-78, K-81)
+> Kaynak: INTENT.md v1.0 · Format: Google Labs `design.md` (alpha) · Durum: **ONAYLANDI v1.5** (v1.1: özellik kartları 5 → 6, bkz. MEMORY K-34; v1.2: linter yerine elle kontrast kontrolü, K-47; v1.3: alt bilgi metni ve sıçrama açıklaması, K-71, K-72; v1.4: 4 özellik kartı ve kullanım miktarına göre profiller, K-78, K-81; v1.5: 3 özellik kartı, K-84)
 
 ## Problem
 
@@ -161,7 +161,7 @@ Tek sayfalık, **Türkçe** web arayüzü. Üst çubukta sekmeler ve **risk eşi
    - Büyük **güvenli süre** ("Eşiğe 42 dk")
    - 24 saatlik **risk zaman çizelgesi** (eşik yatay çizgi olarak gösterilir)
    - Son 10 olaylık **olay akışı** (saat · uygulama · süre)
-   - 4 **özellik kartı** (2×2 ızgara): **son 24 saatte toplam kullanım**, **sosyal medya + video süresi**, gece kullanımı, ortalama oturum süresi. Kartlar yalnızca skoru belirleyen özellikleri gösterir (K-78)
+   - 3 **özellik kartı** (2 sütun, üçüncü kart tam genişlik): **son 24 saatte toplam kullanım**, **sosyal medya + video süresi**, ortalama oturum süresi. Kartlar yalnızca skoru belirleyen özellikleri gösterir (K-78, K-84)
 4. **Durdur** ve **Sıfırla** düğmeleri bulunur.
 
 **Akış B — Etkileşimli Sandbox**
@@ -181,7 +181,7 @@ Tek sayfalık, **Türkçe** web arayüzü. Üst çubukta sekmeler ve **risk eşi
 
 **Akış C — Model (statik açıklama sekmesi)**
 1. **BIC grafiği:** Bileşen sayısına göre BIC değeri; seçilen K vurgulanır.
-2. **Küme profilleri tablosu:** Her bileşen için 4 özelliğin ortalaması ve kullanıcı-pencere oranı. Altında seçim kuralı tek satırla yazar: davranış testlerini geçen adaylar arasında BIC. "Yüksek risk" bileşeni kırmızı rozetle işaretlenir.
+2. **Küme profilleri tablosu:** Her bileşen için 3 özelliğin ortalaması ve kullanıcı-pencere oranı. Altında seçim kuralı tek satırla yazar: davranış testlerini geçen adaylar arasında BIC. "Yüksek risk" bileşeni kırmızı rozetle işaretlenir.
 3. **Gerekçe metni:** Bu bileşenin neden "yüksek risk" sayıldığı, 2–3 cümle.
 4. **Kararlılık sonucu:** 5 seed'de yüksek risk bileşeninin örtüşme oranı (hedef ≥ %80).
 5. **Veri özeti:** Toplam kullanıcı, eğitim/test kullanıcı sayıları, kullanılan pencere sayısı.

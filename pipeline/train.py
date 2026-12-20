@@ -25,6 +25,7 @@ from pipeline.load import load_interactions, load_raw
 ARTIFACTS = Path(__file__).resolve().parent.parent / "artifacts"
 K_RANGE = range(2, 9)
 COVARIANCES = ("full", "diag")
+REG_COVARS = (1e-6, 0.05, 0.1)  # kovaryans tabanı; 1e-6 scikit-learn varsayılanı (K-84)
 TEMPERATURE = 2.0  # olasılık yumuşatma (K-79)
 BEHAVIOR_ANCHORS_PER_USER = 4  # davranış testi için eğitim kullanıcısı başına rastgele çapa
 STABILITY_SEEDS = range(5)
@@ -35,7 +36,6 @@ N_INIT = 5
 PHRASES = {
     "total_min_24h": lambda c, g: f"son 24 saatteki toplam kullanımda ({c:.0f} dk; genel {g:.0f} dk)",
     "social_video_min": lambda c, g: f"sosyal medya + video süresinde ({c:.0f} dk; genel {g:.0f} dk)",
-    "night_min": lambda c, g: f"gece kullanımında ({c:.0f} dk; genel {g:.0f} dk)",
     "mean_session_min": lambda c, g: f"ortalama oturum süresinde ({c:.0f} dk; genel {g:.0f} dk)",
 }
 
@@ -48,20 +48,20 @@ def fit_preprocess(X: np.ndarray) -> tuple[PowerTransformer, np.ndarray, np.ndar
     return transformer, lower, upper, np.clip(z, lower, upper)
 
 
-def fit_gmm(Z: np.ndarray, k: int, covariance: str, seed: int) -> GaussianMixture:
-    return GaussianMixture(k, covariance_type=covariance, n_init=N_INIT, random_state=seed).fit(Z)
+def fit_gmm(Z: np.ndarray, k: int, covariance: str, seed: int, reg_covar: float) -> GaussianMixture:
+    return GaussianMixture(k, covariance_type=covariance, reg_covar=reg_covar, n_init=N_INIT, random_state=seed).fit(Z)
 
 
 def high_component(gmm: GaussianMixture) -> int:
-    """Risk indeksi = bileşen ortalamalarının (standart ölçek) 4 özellik üzerinden ortalaması; en yükseği."""
+    """Risk indeksi = bileşen ortalamalarının (standart ölçek) özellikler üzerinden ortalaması; en yükseği."""
     return int(np.argmax(gmm.means_.mean(axis=1)))
 
 
-def stability(Z: np.ndarray, k: int, covariance: str) -> tuple[float, list[float]]:
+def stability(Z: np.ndarray, k: int, covariance: str, reg_covar: float) -> tuple[float, list[float]]:
     """5 seed'de yumuşatılmış p_high ≥ 0,5 yüksek risk kümeleri; 10 çiftin Jaccard benzerliği ve ortalaması."""
     sets = []
     for seed in STABILITY_SEEDS:
-        gmm = fit_gmm(Z, k, covariance, seed)
+        gmm = fit_gmm(Z, k, covariance, seed, reg_covar)
         sets.append(tempered_proba(gmm, Z, TEMPERATURE)[:, high_component(gmm)] >= 0.5)
     pairs = [float((a & b).sum() / max((a | b).sum(), 1)) for a, b in itertools.combinations(sets, 2)]
     return float(np.mean(pairs)), pairs
@@ -86,26 +86,25 @@ def behavior_anchors(train: pd.DataFrame) -> tuple[np.ndarray, np.ndarray]:
 
 
 def select_model(Z: np.ndarray, transformer, lower, upper, totals: np.ndarray, curves: np.ndarray) -> dict:
-    """Kural (K-79): {full, diag} × K adayları önce davranış testlerinden geçer; geçenlerde BIC en düşük olan,
-    kararlılığı ≥ 0,80 ise seçilir. Değilse BIC sırasıyla bir sonraki geçen aday denenir."""
+    """Kural (K-79, K-84): {full, diag} × K × kovaryans tabanı adayları önce davranış testlerinden geçer; geçenlerde
+    BIC en düşük olan, kararlılığı ≥ 0,80 ise seçilir. Değilse BIC sırasıyla bir sonraki geçen aday denenir."""
     candidates = []
-    for covariance in COVARIANCES:
-        for k in K_RANGE:
-            gmm = fit_gmm(Z, k, covariance, config.SEED)
-            model = {"transformer": transformer, "lower": lower, "upper": upper, "gmm": gmm,
-                     "high": high_component(gmm), "temperature": TEMPERATURE}
-            risk, _ = predict_risk(model, curves.reshape(-1, len(FEATURES)))
-            risk = risk.reshape(curves.shape[:3])  # çapa × uygulama × 49
-            metrics = behavior.measure(totals, risk[:, 0], risk[:, 1])
-            candidates.append({"covariance": covariance, "k": k, "gmm": gmm, "bic": float(gmm.bic(Z)),
-                               "metrics": metrics, "failed": behavior.failures(metrics)})
+    for covariance, reg_covar, k in itertools.product(COVARIANCES, REG_COVARS, K_RANGE):
+        gmm = fit_gmm(Z, k, covariance, config.SEED, reg_covar)
+        model = {"transformer": transformer, "lower": lower, "upper": upper, "gmm": gmm,
+                 "high": high_component(gmm), "temperature": TEMPERATURE}
+        risk, _ = predict_risk(model, curves.reshape(-1, len(FEATURES)))
+        risk = risk.reshape(curves.shape[:3])  # çapa × uygulama × 49
+        metrics = behavior.measure(totals, risk[:, 0], risk[:, 1])
+        candidates.append({"covariance": covariance, "reg_covar": reg_covar, "k": k, "gmm": gmm, "bic": float(gmm.bic(Z)),
+                           "metrics": metrics, "failed": behavior.failures(metrics)})
     attempts = []
     for cand in sorted((c for c in candidates if not c["failed"]), key=lambda c: c["bic"]):
-        score, pairs = stability(Z, cand["k"], cand["covariance"])
-        attempts.append({"covariance": cand["covariance"], "k": cand["k"], "stability": score})
+        score, pairs = stability(Z, cand["k"], cand["covariance"], cand["reg_covar"])
+        attempts.append({"covariance": cand["covariance"], "reg_covar": cand["reg_covar"], "k": cand["k"], "stability": score})
         if score >= STABILITY_MIN:
             return {**cand, "stability": score, "pairs": pairs, "attempts": attempts, "candidates": candidates}
-    table = [(c["covariance"], c["k"], round(c["bic"]), c["failed"]) for c in candidates]
+    table = [(c["covariance"], c["reg_covar"], c["k"], round(c["bic"]), c["failed"]) for c in candidates]
     raise SystemExit(f"Davranış testlerini ve kararlılığı geçen aday yok: {table} {attempts}. Kullanıcıya seçenek sunulmalı.")
 
 
@@ -113,7 +112,7 @@ def bic_note(chosen: dict) -> str:
     """Model sekmesindeki seçim notu: kural ve BIC'i daha düşük olup testte kalan adaylar."""
     lower = [c for c in chosen["candidates"] if c["bic"] < chosen["bic"]]
     text = (f"Seçim kuralı: Sandbox davranış testlerini geçen adaylar arasında BIC en düşük olan "
-            f"({chosen['covariance']} kovaryans, K = {chosen['k']}).")
+            f"({chosen['covariance']} kovaryans, taban {chosen['reg_covar']:g}, K = {chosen['k']}).")
     if lower:
         text += f" BIC'i daha düşük {len(lower)} aday davranış testlerinden kaldı."
     return text
@@ -124,7 +123,7 @@ def rationale(profiles: list[dict], high: int, overall: dict) -> str:
     comp = profiles[high]
     top = sorted(FEATURES, key=lambda f: comp["z_means"][f], reverse=True)[:3]
     parts = [PHRASES[f](comp["raw_means"][f], overall[f]) for f in top]
-    above = "dört özelliğin hepsinde genel ortalamanın üzerinde" if min(comp["z_means"].values()) > 0 else "risk indeksi en yüksek bileşen"
+    above = "üç özelliğin hepsinde genel ortalamanın üzerinde" if min(comp["z_means"].values()) > 0 else "risk indeksi en yüksek bileşen"
     return (
         f"Yüksek risk bileşeni eğitim pencerelerinin %{100 * comp['window_share']:.0f}'ini kapsıyor ve {above}. "
         f"En belirgin farklar {parts[0]}, {parts[1]} ve {parts[2]}. "
@@ -168,10 +167,12 @@ def main() -> None:
     summary = {
         "covariance": chosen["covariance"],
         "k": chosen["k"],
+        "reg_covar": chosen["reg_covar"],
         "temperature": TEMPERATURE,
-        "bic": {str(c["k"]): c["bic"] for c in chosen["candidates"] if c["covariance"] == chosen["covariance"]},
-        "candidates": [{"covariance": c["covariance"], "k": c["k"], "bic": c["bic"], "failed": c["failed"]}
-                       for c in chosen["candidates"]],
+        "bic": {str(c["k"]): c["bic"] for c in chosen["candidates"]
+                if (c["covariance"], c["reg_covar"]) == (chosen["covariance"], chosen["reg_covar"])},
+        "candidates": [{"covariance": c["covariance"], "reg_covar": c["reg_covar"], "k": c["k"], "bic": c["bic"],
+                        "failed": c["failed"]} for c in chosen["candidates"]],
         "behavior_train": chosen["metrics"],
         "high_component": high,
         "profiles": profiles,
@@ -215,7 +216,7 @@ def main() -> None:
     (ARTIFACTS / "model_summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1), encoding="utf-8")
     print(json.dumps({k: summary[k] for k in ("covariance", "k", "high_component", "rationale", "bic_note", "behavior_train")},
                      ensure_ascii=False, indent=1))
-    print("adaylar:", [(c["covariance"], c["k"], round(c["bic"]), c["failed"]) for c in summary["candidates"]])
+    print("geçen adaylar:", [(c["covariance"], c["reg_covar"], c["k"], round(c["bic"])) for c in summary["candidates"] if not c["failed"]])
     print("kararlılık:", round(chosen["stability"], 3), "denemeler:", chosen["attempts"])
 
 
