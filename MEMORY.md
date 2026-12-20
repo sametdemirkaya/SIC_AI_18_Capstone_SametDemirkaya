@@ -44,7 +44,9 @@
 | 2026-12-14 | **Faz 7B tarayıcıda (yerel, 1366×768):** Düşük + 15 dk YouTube → %0, "> 4 sa" (eskiden %1 → %96); Yoğun · az sosyal + 1 sa YouTube → %1 → %77, açıklama "Sosyal medya + video: 6 → 66 dk"; üç sekme kaydırmasız, konsolda hata yok | DESIGN Başarı 1 |
 | 2026-12-14 | **Faz 7B canlıda:** push sonrası Render 30 sn'de güncellendi; `/static/app.js` commit'le aynı (sha256); Sandbox skoru 191–206 ms; Düşük + 15 dk YouTube → %0, Yoğun · az sosyal + 1 sa YouTube → %77; konsolda hata yok | `6cd6f4b` |
 | 2026-12-20 | **Gece özelliği çıktı (K-84):** 3 özellik; adaylara varyans tabanı {1e-6, 0,05, 0,1} eklendi (42 aday). Eğitimde seçilen: diag, taban 1e-06, K = 6, kararlılık 0,971. Test kullanıcılarında (984 çapa): hafif gün +15 dk 0,0 / +60 dk 0,2 puan, YouTube düşüşü %0,1 (1 eğri), WhatsApp %9,1, 120. dk farkı 25,8, sıradan gün eşik altı %100, yoğun gün 2 sa %94,7, sıçrama p95 10,3. Canlı çizelgelerde en büyük 10 dk adımı 20,7 (eskiden 91); 56 test | bu commit |
-| 2026-12-20 | **Tarayıcıda (yerel, 1366×768):** varsayılan kullanıcı 5 (%95, uyarısız); Düşük + 15 dk YouTube → %0, güvenli süre 195 dk; Model sekmesinde 6 bileşen, 3 sütun; konsolda hata yok | DESIGN Başarı 1 |
+| 2026-12-20 | **Gecesiz model tarayıcıda (yerel, 1366×768):** varsayılan kullanıcı 5 (%95, uyarısız); Düşük + 15 dk YouTube → %0, güvenli süre 195 dk; Model sekmesinde 6 bileşen, 3 sütun; konsolda hata yok | DESIGN Başarı 1 |
+| 2026-12-20 | **Gecesiz model canlıda:** push sonrası Render 50 sn'de güncellendi; `/static/app.js` ve `styles.css` commit'le aynı (sha256); model özeti diag, 1e-06, K = 6; varsayılan kullanıcı 5, 3 kart, kaydırmasız; Düşük + 15 dk YouTube → %0; Sandbox skoru 102–160 ms; konsolda hata yok | `d7046c0` |
+| 2026-12-20 | **Faz 8:** README 3 özellik, seçim kuralı, 4 profil ve K = 6 / %97 ile güncellendi; kanıt tablosu 6. ve 7. satırlar yenilendi, test adları doğrulandı; 56 test. Render 21 dk boşta bekledikten sonra soğuk başlangıç 22,8 s (ilk `/api/health`), ardından sayfa 0,45 s, profiller 0,31 s | bu commit |
 | 2026-12-14 | **Türkçe tarama:** üç sekmenin görünür metni, `aria-label` ve `title` değerleri tarandı. Kalan İngilizce: Sandbox ve What-If (ürün terimi, K-76), BIC (kısaltma), uygulama adları (veri) | DESIGN Başarı 5 |
 | 2026-12-14 | **Kontrast (Model sekmesi):** yeni renk çifti yok; tablo vurgusu `on-surface` / `surface-raised` 13,58:1, rozet `on-risk` / `risk-high` 5,18:1 | DESIGN Başarı 4 |
 
@@ -192,7 +194,7 @@
 | K-83 | 2026-12-20 | **Canlı Akış varsayılan kullanıcısı:** ısınmasız, dağılım dışı payı 0 ve riski eşiği geçen ilk kullanıcı; yoksa ısınmasız ilk kullanıcı. Canlı JSON'a `ood_share`, kullanıcı listesine `ood_share` ve `peak_risk` eklendi (kullanıcı onayı) | Eski varsayılan 5, oynatmanın %47'sinde dağılım dışı uyarısı gösteriyordu. Gecesiz modelde kural yine 5'i seçiyor (%95, uyarısız) | DESIGN Akış A |
 | K-84 | 2026-12-20 | **Gece özelliği çıktı, 3 özellik:** `total_min_24h`, `social_video_min`, `mean_session_min`. Adaylara varyans tabanı (`reg_covar` ∈ {1e-6, 0,05, 0,1}) eklendi. YouTube geri düşüş sınırı kesin 0 yerine eğrilerin ≤ %1'i (kullanıcı onayı, iki karar) | Gece dakikası sıfır yığılmalı, skor 0 → 91 sıçrıyordu. Sınır, test sonucu (1/984) görüldükten sonra gevşetildi; bu dürüstçe kayıtlı. Eğitimdeki seçim değişmedi (diag, 1e-06, K = 6; daha düşük BIC'li diag K = 8 eğitimde de > %1 düştü). Alternatif (sınır kesin, sonraki aday) test verisini seçime karıştırırdı | TRD §2, §3; DESIGN Akış A |
 
-## Teslim kanıtı — INTENT başarı kriterleri (2026-12-14)
+## Teslim kanıtı — INTENT başarı kriterleri (2026-12-14, güncelleme 2026-12-20)
 
 | # | Kriter (INTENT) | Durum | Kanıt |
 |---|---|---|---|
@@ -201,18 +203,19 @@
 | 3 | Kullanıcı bazlı %80/%20, 0 sızıntı | ✅ | 233 / 59 kullanıcı; `test_split_is_disjoint_complete_and_deterministic`, `test_meta_fit_users_are_training_users_only` |
 | 4 | Canlı Akış görülmemiş test kullanıcısının 24 saatini oynatır | ✅ | 53 test kullanıcısı (12'si ısınma rozetli); `test_live_users_and_replay_day`; canlıda oynatma kontrol edildi (Faz 6–7) |
 | 5 | Sandbox: başlangıç profili + 6 uygulama + zaman; her tıklamada skor | ✅ | Gerçek test pencerelerinden 4 profil (K-81) + 53 kullanıcı; `test_sandbox_profiles_and_score_latency`; davranış testleri test kullanıcılarında (`test_sandbox_behavior.py`, Faz 7B) |
-| 6 | BIC + yorumlanabilirlik + kararlılık ≥ %80 | ✅ | Davranış testlerini geçen adaylarda BIC minimumu: diag K = 8 (`test_chosen_candidate_is_bic_minimum_among_passing`, K-79); gerekçe metni (`test_rationale_matches_template_and_language`); kararlılık %99 (`test_stability_meets_threshold`); hepsi Model sekmesinde |
-| 7 | Tek tahmin + What-If bulutta < 500 ms | ✅ | Render (Frankfurt, sıcak): Faz 5'te canlı skor 105–128 ms, Sandbox 102–182 ms; Faz 8 ölçümü aşağıda |
+| 6 | BIC + yorumlanabilirlik + kararlılık ≥ %80 | ✅ | Davranış testlerini geçen adaylarda BIC minimumu: diag, taban 1e-06, K = 6 (`test_chosen_candidate_is_bic_minimum_among_passing`, K-79, K-84); gerekçe metni (`test_rationale_matches_template_and_language`); kararlılık %97, 10 çiftte %95–%100 (`test_stability_meets_threshold`); hepsi Model sekmesinde |
+| 7 | Tek tahmin + What-If bulutta < 500 ms | ✅ | Render (Frankfurt, sıcak): Faz 5'te canlı skor 105–128 ms, Sandbox 102–182 ms. Faz 8 (2026-12-20, gecesiz model): tarayıcıda Sandbox 102–160 ms; curl ile her istekte yeni TLS bağlantısıyla canlı skor 276–333 ms. Soğuk başlangıç (21 dk boşta) 22,8 s; ardından ~0,3 s |
 | 8 | İki mod teslimde çalışır, herkese açık link, Türkçe arayüz | ✅ | https://dijital-risk-paneli.onrender.com (kurulumsuz); üç sekme canlıda kontrol edildi; Türkçe tarama (Faz 7). Not: GitHub deposu private; kod jüri deposuyla paylaşılacak |
 
 ## Devamlılık — Kaldığımız yer
 
 **Şu an:**
-- Aşama: **Faz 7B tamam**, ek düzeltme: gece özelliği çıktı (K-84) ve varsayılan kullanıcı kuralı (K-83); 56 test. Bu commit'ten sonra canlıda kontrol edilecek. Sıradaki: **Faz 8** (README'yi 3 özelliğe göre güncelle, kanıt tablosu, commit).
+- Aşama: **Faz 7B tamam**, ek düzeltme: gece özelliği çıktı (K-84) ve varsayılan kullanıcı kuralı (K-83); 56 test; `d7046c0` canlıda kontrol edildi. **Faz 8 tamam** (README, kanıt tablosu, canlı ölçümler); yalnızca jüri deposu bekliyor.
 - Kod: `app/` (main, api, schemas, artifacts, scoring), `pipeline/` (load, build_windows, train, export), `web/` (index, styles, app.js, vendor: Chart.js + yazı tipleri), `tests/` (56 test), `artifacts/` (model, live/, profiles). Yeniden üretim: `build_windows` → `train` → `export`.
 
 **Sıradaki:**
-- Ardından **Faz 8 — Final dağıtım + teslim** (K-50): README, uçtan uca deneme, jüri deposu (açıldıysa).
+- Jüri deposu açılınca: `jury` uzak deposu eklenir, tüm geçmiş push edilir (K-26, onayla).
+- Demodan en az 1 dk önce `/api/health` açılarak servis uyandırılır (soğuk başlangıç ~23 s).
 - Kullanıcı her belgeyi ayrı bir turda ve bir slayt görseliyle ister. Kodlamaya ancak açıkça izin verince geçilir.
 
 **Çalışma şekli (kullanıcı tercihi):**
@@ -239,7 +242,7 @@
 - Python: `C:\Users\UKB\anaconda3\envs\dijital\python.exe` (kullanıcı için: `conda activate dijital`)
 - Git: `C:\Program Files\Git\cmd\git.exe` · uzak depo: `origin` → `sametdemirkaya/SIC_AI_18_Capstone_SametDemirkaya`
 - Push, asistanın kabuğunda giriş isteyebilir. Sorun çıkarsa kullanıcının Terminal panelinde çalıştırılır.
-- Canlı: https://dijital-risk-paneli.onrender.com (Render, Frankfurt, Free; soğuk başlangıç ~17 s)
+- Canlı: https://dijital-risk-paneli.onrender.com (Render, Frankfurt, Free; soğuk başlangıç 17–23 s)
 
 ## İlerleme gözlemi — Karne
 
@@ -266,5 +269,5 @@
 | 5 | What-If + API (canlıda < 500 ms) | ✅ | 2026-12-14 | `4e84966` + bu commit; 39 test yeşil, Render'da skor 102–182 ms |
 | 6 | Arayüz: Canlı Akış + Sandbox | ✅ | 2026-12-14 | `34391d8` + bu commit; 43 test yeşil, canlıda kontrol edildi |
 | 7 | Model sekmesi + cila | ✅ | 2026-12-14 | `1c7bcec` + bu commit; 44 test yeşil, üç sekme canlıda kontrol edildi |
-| 7B | Model revizyonu: Sandbox davranışı (K-78–K-84) | ✅ | 2026-12-14 → 2026-12-20 | `6cd6f4b` + bu commit (gece özelliği çıktı); 56 test yeşil, davranış testleri test kullanıcılarında geçti |
-| 8 | Final dağıtım + teslim (README, jüri deposu) | ⏳ | — | — |
+| 7B | Model revizyonu: Sandbox davranışı (K-78–K-84) | ✅ | 2026-12-14 → 2026-12-20 | `6cd6f4b` + `d7046c0` (gece özelliği çıktı, canlıda kontrol edildi); 56 test yeşil, davranış testleri test kullanıcılarında geçti |
+| 8 | Final dağıtım + teslim (README, jüri deposu) | ✅ (jüri deposu bekliyor) | 2026-12-20 | bu commit; README 3 özelliğe göre, 8 kriterin kanıtı tabloda, canlı ölçümler; jüri deposu açılınca push edilecek |
